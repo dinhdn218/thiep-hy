@@ -19,11 +19,13 @@
       <b id="edTitle">Đang tải…</b>
       <span class="save-state" id="saveState">Đã lưu</span>
     </div>
+    <span class="plan-chip" id="planChip" hidden></span>
     <div class="ed-bar-actions">
       <div class="view-toggle" role="tablist">
         <button type="button" class="on" data-view="form">Sửa</button>
         <button type="button" data-view="preview">Xem</button>
       </div>
+      <button type="button" class="btn btn-gold btn-sm" id="upgradeBtn" hidden>★<span class="hide-sm">&nbsp;Nâng cấp</span></button>
       <a class="btn btn-ghost btn-sm hide-sm" id="viewLink" target="_blank" rel="noopener">Mở thiệp</a>
       <button class="btn btn-primary btn-sm" id="publishBtn" disabled>Xuất bản</button>
     </div>
@@ -32,11 +34,18 @@
   <div class="ed-body">
     <form class="ed-form" id="form" autocomplete="off" onsubmit="return false">
       <div class="alert danger" id="blockedBanner" role="alert" hidden style="margin-bottom:14px"></div>
+      <div class="plan-banner" id="planBanner" hidden></div>
 
       <details class="sec" open data-scroll=".hero">
-        <summary><span class="num">1</span><div>Mẫu thiệp<small>Phong cách, thứ tự tên, hiệu ứng</small></div></summary>
+        <summary><span class="num">1</span><div>Mẫu thiệp<small>Phong cách, màu sắc, phông chữ, hiệu ứng</small></div></summary>
         <div class="sec-body">
           <div class="tpl-pick" id="tplPick"></div>
+          <p class="sub">Màu sắc & phông chữ <span class="pro-tag">Cao cấp</span></p>
+          <div class="color-pick" id="colorPick"></div>
+          <div class="row">
+            <label class="field"><span>Phông chữ tên cô dâu, chú rể</span><select data-k="style.script" data-font="script"></select></label>
+            <label class="field"><span>Phông chữ tiêu đề</span><select data-k="style.head" data-font="head"></select></label>
+          </div>
           <label class="field"><span>Thứ tự tên trên thiệp</span>
             <select data-k="order">
               <option value="groom">Chú rể trước (thiệp nhà trai)</option>
@@ -102,6 +111,7 @@
           </div>
           <p class="sub">Album ảnh <span id="galCount" style="color:var(--muted);letter-spacing:0;text-transform:none;font-weight:400"></span></p>
           <div class="gal-grid" id="galGrid"></div>
+          <small class="hint" id="galHint" hidden style="display:block;margin:-4px 0 10px"></small>
           <button type="button" class="add-btn" id="galAdd">+ Thêm ảnh vào album</button>
           <input type="file" id="galInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
         </div>
@@ -173,10 +183,32 @@
         </div>
       </details>
 
-      <details class="sec" data-scroll=".thanks">
-        <summary><span class="num">10</span><div>Nhạc nền & lời cảm ơn</div></summary>
+      <details class="sec" data-scroll=".galbum" id="albumSec">
+        <summary><span class="num">10</span><div>Album ảnh của khách<small>Khách gửi ảnh chụp trong ngày cưới</small></div></summary>
         <div class="sec-body">
-          <label class="field"><span>Nhạc nền (MP3, M4A – tối đa 15MB)</span>
+          <label class="switch"><div><b>Cho khách gửi ảnh lên thiệp</b><small>Khách chụp ảnh trong đám cưới và tải lên ngay trên thiệp – bạn tải về toàn bộ dưới dạng tệp .zip</small></div><input type="checkbox" data-k="album.enabled"></label>
+          <label class="switch"><div><b>Duyệt ảnh trước khi hiển thị</b><small>Ảnh mới ẩn cho đến khi bạn bấm "Hiện" ở trang Khách mời → Album khách</small></div><input type="checkbox" data-k="album.moderation"></label>
+          <p class="hint" id="albumHint" style="margin:0"></p>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".invite" id="langSec">
+        <summary><span class="num">11</span><div>Song ngữ Việt – Anh<small>Cho khách nước ngoài, bạn bè quốc tế</small></div></summary>
+        <div class="sec-body">
+          <label class="switch"><div><b>Thiệp song ngữ</b><small>Khách chọn VI / EN ở góc trên thiệp; trình duyệt tiếng nước ngoài tự mở bản tiếng Anh. Ở trang Khách mời bạn cũng chọn được ngôn ngữ cho link riêng của từng khách.</small></div><input type="checkbox" data-k="bilingual"></label>
+          <p class="hint">Để trống ô nào thì thiệp dùng câu tiếng Anh mặc định (chữ mờ trong ô). Tên người và địa chỉ giữ nguyên. Khi mục này đang mở, khung xem trước hiện bản tiếng Anh.</p>
+          <label class="field"><span>Câu báo hỷ</span><input data-k="greetingEn" maxlength="120" data-en="greeting"></label>
+          <label class="field"><span>Lời mời</span><textarea data-k="inviteTextEn" rows="3" maxlength="600" data-en="inviteText"></textarea></label>
+          <div id="eventsEn"></div>
+          <label class="field"><span>Lời nhắn hộp mừng cưới</span><textarea data-k="gifts.noteEn" rows="2" maxlength="300" data-en="giftNote"></textarea></label>
+          <label class="field" style="margin-bottom:0"><span>Lời cảm ơn cuối thiệp</span><textarea data-k="thankYouEn" rows="3" maxlength="400" data-en="thankYou"></textarea></label>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".thanks">
+        <summary><span class="num">12</span><div>Nhạc nền & lời cảm ơn</div></summary>
+        <div class="sec-body">
+          <label class="field"><span>Nhạc nền (MP3, M4A – tối đa 15MB) <span class="pro-tag">Cao cấp</span></span>
             <div class="share-box"><input data-k="music.url" placeholder="Tải lên hoặc dán link https://…mp3"><button type="button" class="btn btn-ghost btn-sm" id="musicUpload">Tải lên</button></div>
             <small>Nhạc tự phát khi khách bấm "Mở thiệp". Hãy dùng bản nhạc bạn có quyền sử dụng.</small>
           </label>
@@ -186,7 +218,7 @@
       </details>
 
       <details class="sec" id="publishSec">
-        <summary><span class="num">11</span><div>Đường link & xuất bản<small>Địa chỉ thiệp gửi cho khách</small></div></summary>
+        <summary><span class="num">13</span><div>Đường link & xuất bản<small>Địa chỉ thiệp gửi cho khách</small></div></summary>
         <div class="sec-body">
           <label class="field"><span>Đường link thiệp</span>
             <div class="slug-box"><span id="slugPrefix"></span><input id="slug" maxlength="60" spellcheck="false"></div>
@@ -213,6 +245,8 @@
 <script src="/vendor/qrcode.js"></script>
 <script src="/js/qr.js"></script>
 <script src="/js/invite-render.js"></script>
+<script src="/js/plans.js"></script>
+<script src="/js/billing.js"></script>
 <script src="/js/editor.js"></script>
 </body>
 </html>

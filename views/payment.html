@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kết quả thanh toán – Thiệp Hỷ</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    .pay-result { width: min(520px, 100% - 40px); margin: 60px auto; padding: 36px 32px; text-align: center; }
+    .pay-result .icon { width: 72px; height: 72px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; font-size: 34px; background: var(--brand-soft); color: var(--brand); }
+    .pay-result.ok .icon { background: var(--ok-soft); color: var(--ok); }
+    .pay-result.fail .icon { background: #fdecea; color: var(--danger); }
+    .pay-result h1 { font-family: var(--f-display); font-size: 28px; }
+    .pay-result p { color: var(--muted); }
+    .pay-result .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+    .spinner { width: 34px; height: 34px; border: 3px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="container">
+      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
+      <div class="user-chip"><a class="btn btn-text btn-sm" href="/dashboard">Thiệp của tôi</a></div>
+    </div>
+  </header>
+  <main class="card pay-result" id="box" aria-live="polite">
+    <div class="icon"><div class="spinner"></div></div>
+    <h1>Đang kiểm tra thanh toán…</h1>
+    <p>Vui lòng chờ trong giây lát.</p>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/payment.js"></script>
+</body>
+</html>

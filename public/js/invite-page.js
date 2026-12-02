@@ -1,4 +1,4 @@
-// Tương tác trên trang thiệp: mở bìa, nhạc nền, đếm ngược, album, RSVP, sổ lưu bút…
+// Tương tác trên trang thiệp: mở bìa, nhạc nền, đếm ngược, album, RSVP, sổ lưu bút, album ảnh khách, song ngữ…
 // Ở chế độ xem trước (iframe trong trình chỉnh sửa) trang nhận dữ liệu qua postMessage.
 (function () {
   'use strict';
@@ -9,6 +9,10 @@
   let timers = [];
   let current = null;
   let firstMount = true;
+  let coverOpened = false;
+  let lang = boot.lang || '';
+  let premium = !!boot.premium;
+  let L = R.strings('vi');
 
   const $ = (sel, el = root) => el.querySelector(sel);
   const $$ = (sel, el = root) => Array.from(el.querySelectorAll(sel));
@@ -21,21 +25,25 @@
     setTimeout(() => el.remove(), 2600);
   }
 
-  async function api(path, body) {
+  async function api(path, body, { headers = {}, raw } = {}) {
     const res = await fetch(path, {
-      method: body ? 'POST' : 'GET',
-      headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined,
+      method: body || raw ? 'POST' : 'GET',
+      headers: raw ? headers : body ? { 'Content-Type': 'application/json', ...headers } : headers,
+      body: raw || (body ? JSON.stringify(body) : undefined),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Có lỗi xảy ra, vui lòng thử lại.');
+    if (!res.ok) {
+      const err = new Error(data.error || 'Có lỗi xảy ra, vui lòng thử lại.');
+      Object.assign(err, { status: res.status, data });
+      throw err;
+    }
     return data;
   }
 
-  // Thiệp chỉ nhận RSVP/lời chúc thật khi đã xuất bản
+  // Thiệp chỉ nhận RSVP/lời chúc/ảnh thật khi đã xuất bản
   function liveOrExplain() {
-    if (boot.preview) { toast('Đây là bản xem trước – khách mời sẽ gửi được khi thiệp đã xuất bản.'); return false; }
-    if (boot.draft) { toast('Thiệp chưa xuất bản nên chưa nhận phản hồi.'); return false; }
+    if (boot.preview) { toast(L.previewOnly); return false; }
+    if (boot.draft) { toast(L.draftOnly); return false; }
     return true;
   }
 
@@ -71,12 +79,30 @@
     if (p) (await p).reset();
   }
 
+  // ------------------------------------------------------------ phông chữ tự chọn / của mẫu
+  const loadedFonts = new Set();
+  function loadFonts(data) {
+    for (const spec of R.fontLinks(data)) {
+      if (loadedFonts.has(spec)) continue;
+      loadedFonts.add(spec);
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${spec}&display=swap`;
+      document.head.appendChild(link);
+    }
+  }
+
   // ------------------------------------------------------------ dựng trang
   function mount(data, { keepScroll = false } = {}) {
     timers.forEach(clearInterval);
     timers = [];
     current = data;
+    if (!lang) lang = data.bilingual && !String(navigator.language || 'vi').toLowerCase().startsWith('vi') ? 'en' : 'vi';
+    const shown = R.langOf(data, lang);
+    L = R.strings(shown);
+    document.documentElement.lang = shown;
     const y = window.scrollY;
+    loadFonts(data);
     root.innerHTML = R.render(data, {
       preview: !!boot.preview,
       guest: boot.guest,
@@ -85,10 +111,14 @@
       guestSide: boot.guestSide,
       guestExpected: boot.guestExpected,
       guestRsvp: boot.guestRsvp,
+      guestTable: boot.guestTable,
       siteName: boot.siteName,
+      lang: shown,
+      branding: !premium,
       url: boot.slug ? `${location.origin}/thiep/${boot.slug}` : '',
     });
     initCover();
+    initLang();
     initMusic();
     initCountdown();
     initReveal();
@@ -96,6 +126,7 @@
     initRsvp();
     initWishes();
     initCopy();
+    initAlbum();
     initEffects(data);
     if (keepScroll) window.scrollTo(0, y);
     firstMount = false;
@@ -104,8 +135,10 @@
   function initCover() {
     const cover = $('#cover');
     if (!cover) return;
+    if (coverOpened) { cover.classList.add('gone'); return; }
     document.body.classList.add('locked');
     $('[data-open-cover]', cover).addEventListener('click', () => {
+      coverOpened = true;
       cover.classList.add('opening');
       playMusic();
       setTimeout(() => {
@@ -113,6 +146,17 @@
         document.body.classList.remove('locked');
       }, reduceMotion ? 50 : 1300);
     });
+  }
+
+  function initLang() {
+    $$('[data-lang]').forEach((btn) => btn.addEventListener('click', () => {
+      if (btn.dataset.lang === R.langOf(current, lang)) return;
+      lang = btn.dataset.lang;
+      const audio = $('.bg-music');
+      const playing = audio && !audio.paused;
+      mount(current, { keepScroll: true });
+      if (playing) playMusic();
+    }));
   }
 
   function playMusic() {
@@ -142,7 +186,7 @@
       if (Number.isNaN(target)) return;
       if (diff <= 0) {
         box.classList.add('done');
-        box.textContent = 'Chúng mình đã về chung một nhà ♥';
+        box.textContent = L.married;
         timers.forEach(clearInterval);
         return;
       }
@@ -157,7 +201,7 @@
 
   function initReveal() {
     const items = $$('.reveal');
-    if (boot.preview || reduceMotion || !('IntersectionObserver' in window)) {
+    if (boot.preview || reduceMotion || !('IntersectionObserver' in window) || !firstMount) {
       items.forEach((el) => el.classList.add('in'));
       return;
     }
@@ -174,14 +218,19 @@
     $$('[data-lightbox]').forEach((btn) => btn.addEventListener('click', () => openLightbox(photos, +btn.dataset.lightbox)));
   }
 
-  function openLightbox(photos, index) {
+  function openLightbox(photos, index, captions = []) {
     const lb = document.createElement('div');
     lb.className = 'lightbox';
     lb.setAttribute('role', 'dialog');
-    lb.innerHTML = '<img alt=""><button class="lb-close" aria-label="Đóng">×</button>'
-      + (photos.length > 1 ? '<button class="lb-prev" aria-label="Ảnh trước">‹</button><button class="lb-next" aria-label="Ảnh sau">›</button>' : '');
+    lb.innerHTML = '<img alt=""><p class="lb-cap"></p><button class="lb-close" aria-label="Đóng">×</button>'
+      + (photos.length > 1 ? '<button class="lb-prev" aria-label="‹">‹</button><button class="lb-next" aria-label="›">›</button>' : '');
     const img = lb.querySelector('img');
-    const show = (i) => { index = (i + photos.length) % photos.length; img.src = photos[index]; };
+    const cap = lb.querySelector('.lb-cap');
+    const show = (i) => {
+      index = (i + photos.length) % photos.length;
+      img.src = photos[index];
+      cap.textContent = captions[index] || '';
+    };
     const close = () => { lb.remove(); document.removeEventListener('keydown', onKey); };
     const onKey = (e) => {
       if (e.key === 'Escape') close();
@@ -227,7 +276,7 @@
         note: fd.get('note'),
       };
       msg.classList.remove('err');
-      if (!body.name) { msg.classList.add('err'); msg.textContent = 'Bạn vui lòng nhập tên nhé.'; return; }
+      if (!body.name) { msg.classList.add('err'); msg.textContent = L.needName; return; }
       if (!liveOrExplain()) return;
       const btn = $('button[type=submit]', form);
       btn.disabled = true;
@@ -237,9 +286,7 @@
         await api(`/api/public/${encodeURIComponent(boot.slug)}/rsvp`, body);
         const done = document.createElement('div');
         done.className = 'rsvp-thanks';
-        done.innerHTML = `<p class="big">Cảm ơn bạn!</p><p>${body.attending
-          ? 'Chúng mình rất mong được gặp bạn trong ngày vui.'
-          : 'Tiếc quá! Cảm ơn bạn đã báo cho chúng mình biết.'}</p>`;
+        done.innerHTML = `<p class="big">${R.esc(L.thankYou)}</p><p>${R.esc(body.attending ? L.thanksYes : L.thanksNo)}</p>`;
         form.replaceWith(done);
       } catch (err) {
         msg.classList.add('err');
@@ -252,10 +299,10 @@
 
   function timeAgo(ts) {
     const s = Math.max(0, (Date.now() - ts) / 1000);
-    if (s < 60) return 'vừa xong';
-    if (s < 3600) return `${Math.floor(s / 60)} phút trước`;
-    if (s < 86400) return `${Math.floor(s / 3600)} giờ trước`;
-    if (s < 7 * 86400) return `${Math.floor(s / 86400)} ngày trước`;
+    if (s < 60) return L.ago.now;
+    if (s < 3600) return L.ago.m(Math.floor(s / 60));
+    if (s < 86400) return L.ago.h(Math.floor(s / 3600));
+    if (s < 7 * 86400) return L.ago.d(Math.floor(s / 86400));
     const d = new Date(ts);
     return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
   }
@@ -264,13 +311,15 @@
     return `<div class="wish"><b>${R.esc(w.name)}</b><time>${timeAgo(w.created_at)}</time><p>${R.esc(w.message)}</p></div>`;
   }
 
+  let wishCache = null;
   function initWishes() {
     const box = $('.wish-list');
     const form = $('.wish-form');
     if (!box || !form) return;
     armCaptcha(form);
     const renderList = (list) => {
-      box.innerHTML = list.length ? list.map(wishHtml).join('') : '<p class="wish-empty">Hãy là người đầu tiên gửi lời chúc nhé!</p>';
+      wishCache = list;
+      box.innerHTML = list.length ? list.map(wishHtml).join('') : `<p class="wish-empty">${R.esc(L.firstWish)}</p>`;
     };
     if (boot.preview) {
       renderList([
@@ -279,6 +328,8 @@
       ]);
     } else if (boot.draft) {
       renderList([]);
+    } else if (wishCache) {
+      renderList(wishCache); // đổi ngôn ngữ: không cần tải lại
     } else {
       api(`/api/public/${encodeURIComponent(boot.slug)}/wishes`).then((r) => renderList(r.wishes)).catch(() => renderList([]));
     }
@@ -288,7 +339,7 @@
       const fd = new FormData(form);
       let body = { name: String(fd.get('name') || '').trim(), message: String(fd.get('message') || '').trim() };
       msg.classList.remove('err');
-      if (!body.name || !body.message) { msg.classList.add('err'); msg.textContent = 'Bạn vui lòng nhập tên và lời chúc nhé.'; return; }
+      if (!body.name || !body.message) { msg.classList.add('err'); msg.textContent = L.needWish; return; }
       if (!liveOrExplain()) return;
       const btn = $('button[type=submit]', form);
       btn.disabled = true;
@@ -298,11 +349,10 @@
         if (wish && !pending) {
           $('.wish-empty', box)?.remove();
           box.insertAdjacentHTML('afterbegin', wishHtml(wish));
+          wishCache = [wish, ...(wishCache || [])];
         }
         form.elements.namedItem('message').value = '';
-        msg.textContent = pending
-          ? 'Cảm ơn bạn! Lời chúc sẽ hiển thị sau khi cô dâu chú rể duyệt ♥'
-          : 'Cảm ơn lời chúc của bạn ♥';
+        msg.textContent = pending ? L.wishPending : L.wishSent;
       } catch (err) {
         msg.classList.add('err');
         msg.textContent = err.message;
@@ -328,13 +378,112 @@
 
   function initCopy() {
     $$('[data-copy]').forEach((btn) => btn.addEventListener('click', () => {
-      copyText(btn.dataset.copy).then(() => toast('Đã sao chép số tài khoản'));
+      copyText(btn.dataset.copy).then(() => toast(L.copied));
     }));
     // Lưu ảnh QR để mở bằng app ngân hàng trên chính điện thoại này (quét từ thư viện ảnh)
     $$('[data-save-qr]').forEach((btn) => btn.addEventListener('click', () => {
       const ok = window.QR && QR.download(btn.dataset.saveQr, 'ma-qr-mung-cuoi.png', { caption: btn.dataset.caption });
-      toast(ok ? 'Đã lưu ảnh QR – mở app ngân hàng, chọn quét mã từ ảnh' : 'Không tạo được ảnh QR');
+      toast(ok ? L.qrSaved : L.qrFailed);
     }));
+  }
+
+  // ------------------------------------------------------------ album ảnh khách chụp
+  // Thu nhỏ ảnh trên điện thoại trước khi gửi (nhanh hơn, đỡ tốn dung lượng 4G của khách)
+  async function shrink(file) {
+    const bitmap = await createImageBitmap(file).catch(() => null);
+    if (!bitmap) return file;
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 1.2 * 1024 * 1024) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.85));
+    return blob || file;
+  }
+
+  let albumCache = null;
+  function initAlbum() {
+    const form = $('.ga-form');
+    const grid = $('.ga-grid');
+    if (!form || !grid) return;
+    const input = form.elements.namedItem('photos');
+    const msg = $('.form-msg', form);
+    const pick = $('[data-ga-pick]', form);
+    let ticket = null;
+    let shown = 30;
+    armCaptcha(form);
+
+    const render = (list) => {
+      albumCache = list;
+      if (!list.length) { grid.innerHTML = `<p class="ga-empty">${R.esc(L.firstPhoto)}</p>`; return; }
+      grid.innerHTML = list.slice(0, shown).map((p, i) => `<button type="button" class="ga-item" data-ga="${i}">${p.url ? `<img src="${R.esc(p.url)}" alt="" loading="lazy">` : ''}<span>${R.esc(p.uploader)}</span></button>`).join('')
+        + (list.length > shown ? `<button type="button" class="ga-more" data-ga-more>+ ${list.length - shown}</button>` : '');
+    };
+    grid.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ga-more]')) { shown += 60; render(albumCache); return; }
+      const item = e.target.closest('[data-ga]');
+      const list = (albumCache || []).filter((p) => p.url);
+      if (!item || !list.length) return;
+      openLightbox(list.map((p) => p.url), +item.dataset.ga, list.map((p) => p.uploader));
+    });
+
+    if (boot.preview) render([{ uploader: 'Thu Trang' }, { uploader: 'Anh Tuấn' }, { uploader: 'Quốc Bảo' }]);
+    else if (boot.draft) render([]);
+    else if (albumCache) render(albumCache);
+    else api(`/api/public/${encodeURIComponent(boot.slug)}/album`).then((r) => render(r.photos)).catch(() => render([]));
+
+    pick.addEventListener('click', () => {
+      msg.classList.remove('err');
+      msg.textContent = '';
+      if (!String(form.elements.namedItem('name').value || '').trim()) { msg.classList.add('err'); msg.textContent = L.needName; return; }
+      if (!liveOrExplain()) return;
+      input.click();
+    });
+
+    const getTicket = async () => {
+      const body = { name: String(form.elements.namedItem('name').value || '').trim(), ...(await antiSpam(form)) };
+      try {
+        ({ ticket } = await api(`/api/public/${encodeURIComponent(boot.slug)}/album/ticket`, body));
+      } finally {
+        resetCaptcha(form);
+      }
+    };
+
+    input.addEventListener('change', async () => {
+      const files = Array.from(input.files || []).slice(0, 30);
+      input.value = '';
+      if (!files.length) return;
+      pick.disabled = true;
+      msg.classList.remove('err');
+      let sent = 0;
+      let pendingCount = 0;
+      const errors = [];
+      try {
+        if (!ticket) await getTicket();
+        for (let i = 0; i < files.length; i++) {
+          msg.textContent = L.uploading(i + 1, files.length);
+          const f = files[i];
+          if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { errors.push(`${f.name}: ${L.notImage}`); continue; }
+          const blob = await shrink(f);
+          const send = () => api(`/api/public/${encodeURIComponent(boot.slug)}/album`, null, { raw: blob, headers: { 'Content-Type': blob.type || f.type, 'X-Album-Ticket': ticket } });
+          let r;
+          try {
+            r = await send();
+          } catch (err) {
+            if (err.data?.ticket) { await getTicket(); r = await send(); } else throw err;
+          }
+          sent++;
+          if (r.pending) pendingCount++;
+          else render([r.photo, ...(albumCache || [])]);
+        }
+      } catch (err) {
+        errors.push(err.message);
+      }
+      pick.disabled = false;
+      if (errors.length) { msg.classList.add('err'); msg.textContent = `${sent ? `${L.uploaded(sent)} ` : ''}${errors[0]}`; return; }
+      msg.textContent = pendingCount ? L.uploadedPending(sent) : L.uploaded(sent);
+    });
   }
 
   function initEffects(data) {
@@ -361,7 +510,14 @@
     mount(R.sampleData(boot.sample || 'blush'));
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !e.data) return;
-      if (e.data.type === 'invite:data') mount(e.data.data, { keepScroll: !firstMount });
+      if (e.data.type === 'invite:data') {
+        if (typeof e.data.premium === 'boolean') premium = e.data.premium;
+        mount(e.data.data, { keepScroll: !firstMount });
+      }
+      if (e.data.type === 'invite:lang' && current) {
+        lang = e.data.lang === 'en' ? 'en' : 'vi';
+        mount(current, { keepScroll: true });
+      }
       if (e.data.type === 'invite:scroll') {
         const el = root.querySelector(e.data.selector);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });

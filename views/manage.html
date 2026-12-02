@@ -43,6 +43,8 @@
       <button class="on" data-tab="rsvp">Xác nhận tham dự<span class="count" id="cRsvp">0</span></button>
       <button data-tab="wishes">Lời chúc<span class="count" id="cWish">0</span></button>
       <button data-tab="guests">Danh sách khách &amp; link riêng<span class="count" id="cGuests">0</span></button>
+      <button data-tab="seating">Xếp bàn</button>
+      <button data-tab="album">Album khách<span class="count" id="cAlbum">0</span></button>
     </nav>
 
     <section data-pane="rsvp">
@@ -104,12 +106,19 @@
       <p class="hint">Mỗi khách có một link riêng: bìa thiệp hiện tên khách, khi khách mở thiệp hoặc xác nhận tham dự, tình trạng ở đây tự cập nhật. Mẹo: lọc "Chưa phản hồi" để nhắc lại những người chưa trả lời.</p>
       <datalist id="groupList"></datalist>
     </section>
+
+    <section data-pane="seating" hidden id="seatingPane"></section>
+
+    <section data-pane="album" hidden>
+      <div id="albumBox"></div>
+    </section>
   </main>
 
   <script src="/js/common.js"></script>
   <script src="/vendor/qrcode.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/sheet.js"></script>
+  <script src="/js/seating.js"></script>
   <script src="/js/manage.js"></script>
 </body>
 </html>

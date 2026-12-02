@@ -48,7 +48,8 @@
     <h2 id="thu-thap">1. Dữ liệu chúng tôi thu thập</h2>
     <p><b>Khi bạn tạo tài khoản (chủ thiệp):</b> họ tên, email và mật khẩu (được mã hoá một chiều, chúng tôi không đọc được mật khẩu gốc), thời điểm bạn đồng ý với điều khoản.</p>
     <p><b>Nội dung thiệp do bạn nhập:</b> tên cô dâu, chú rể và người thân; ngày giờ, địa điểm tổ chức; câu chuyện tình yêu; ảnh và nhạc bạn tải lên; số tài khoản ngân hàng và mã QR nếu bạn bật "Hộp mừng cưới".</p>
-    <p><b>Thông tin khách mời gửi qua thiệp:</b> tên, số điện thoại (không bắt buộc), có tham dự hay không, số người đi cùng, khách nhà trai hay nhà gái, ghi chú và lời chúc.</p>
+    <p><b>Thông tin khách mời gửi qua thiệp:</b> tên, số điện thoại (không bắt buộc), có tham dự hay không, số người đi cùng, khách nhà trai hay nhà gái, ghi chú và lời chúc; ảnh khách tự gửi lên album của thiệp (nếu chủ thiệp bật) kèm tên người gửi.</p>
+    <p><b>Khi bạn nâng cấp gói Cao cấp:</b> mã đơn hàng, số tiền, thời điểm thanh toán, mã giao dịch do ngân hàng / cổng thanh toán trả về và mã giới thiệu (nếu có). Chúng tôi không nhận và không lưu số thẻ, mật khẩu hay mã OTP ngân hàng của bạn.</p>
     <p><b>Dữ liệu kỹ thuật:</b> cookie phiên đăng nhập; địa chỉ IP được dùng tạm thời trong bộ nhớ để giới hạn tần suất gửi biểu mẫu và chống spam (không lưu vào cơ sở dữ liệu); số lượt xem thiệp (chỉ là con số đếm, không gắn với người xem).</p>
 
     <h2 id="muc-dich">2. Mục đích sử dụng</h2>
@@ -69,14 +70,16 @@
     </ul>
 
     <h2 id="cookie">4. Cookie</h2>
-    <p>Chúng tôi chỉ dùng một cookie bắt buộc tên <code>sid</code> để giữ trạng thái đăng nhập của chủ thiệp (hết hạn sau 30 ngày hoặc khi bạn đăng xuất). Khách mời xem thiệp không cần cookie này. Chúng tôi không dùng cookie quảng cáo hay công cụ theo dõi của bên thứ ba. Khi tính năng xác minh chống spam (Cloudflare Turnstile) được bật, Cloudflare có thể xử lý một số thông tin kỹ thuật về trình duyệt để phân biệt người thật và bot.</p>
+    <p>Chúng tôi dùng cookie bắt buộc tên <code>sid</code> để giữ trạng thái đăng nhập của chủ thiệp (hết hạn sau 30 ngày hoặc khi bạn đăng xuất). Khi bạn mở website bằng link giới thiệu của đối tác (có dạng <code>?ref=…</code>), cookie <code>ref</code> lưu mã giới thiệu trong 60 ngày để áp dụng ưu đãi khi bạn đăng ký. Khách mời xem thiệp không cần các cookie này. Chúng tôi không dùng cookie quảng cáo hay công cụ theo dõi của bên thứ ba. Khi tính năng xác minh chống spam (Cloudflare Turnstile) được bật, Cloudflare có thể xử lý một số thông tin kỹ thuật về trình duyệt để phân biệt người thật và bot.</p>
 
     <h2 id="chia-se">5. Chia sẻ với bên thứ ba</h2>
     <p>Chúng tôi chỉ chia sẻ dữ liệu với các nhà cung cấp hạ tầng cần thiết để vận hành dịch vụ, và họ chỉ được xử lý dữ liệu theo chỉ dẫn của chúng tôi:</p>
     <ul>
       <li>Nhà cung cấp máy chủ và dịch vụ lưu trữ đám mây (lưu cơ sở dữ liệu, ảnh, nhạc và bản sao lưu);</li>
       <li>Nhà cung cấp dịch vụ gửi email (gửi email đặt lại mật khẩu);</li>
-      <li>Cloudflare (xác minh chống spam, nếu được bật).</li>
+      <li>Cloudflare (xác minh chống spam, nếu được bật);</li>
+      <li>Cổng thanh toán (ví dụ PayOS) và ngân hàng – nhận mã đơn hàng và số tiền để xử lý khoản thanh toán gói Cao cấp, nếu bạn nâng cấp;</li>
+      <li>Đối tác giới thiệu – chỉ thấy số người đăng ký, số đơn và số tiền hoa hồng, không thấy tên, email hay nội dung thiệp của bạn.</li>
     </ul>
     <p>Một số nhà cung cấp có thể đặt máy chủ ở ngoài Việt Nam; khi đó việc chuyển dữ liệu được thực hiện theo quy định của pháp luật. Ngoài ra, chúng tôi chỉ cung cấp dữ liệu khi có yêu cầu hợp pháp của cơ quan nhà nước có thẩm quyền.</p>
 

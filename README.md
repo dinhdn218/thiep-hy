@@ -22,10 +22,13 @@ Tài khoản do `npm run seed` tạo (chỉ để chạy thử, seed bị chặn
 | `demo@example.com` | `demo12345` | Thử tạo/sửa thiệp |
 | `admin@example.com` | `admin12345` | Thử trang quản trị `/admin` |
 
+Thiệp `/thiep/demo` do seed tạo ở gói Cao cấp, có bật album khách và song ngữ. Thiệp mới tạo ở gói Miễn phí.
+
 Khi chưa cấu hình SMTP, email quên mật khẩu được in ra cửa sổ chạy server – bấm link trong đó để thử.
 
 `npm test` chạy bộ kiểm thử (âm lịch, chống chèn mã, luồng tạo thiệp – xuất bản – RSVP, phân quyền, tải tệp,
-quên mật khẩu, captcha, quản trị, lưu trữ cloud, sao lưu).
+quên mật khẩu, captcha, quản trị, lưu trữ cloud, sao lưu, gói Cao cấp với máy chủ PayOS giả lập, chuyển khoản,
+đối tác giới thiệu, album khách, xếp bàn, song ngữ).
 
 Cấu hình: sao chép `.env.example` thành `.env` và điền giá trị – các lệnh `npm` tự đọc tệp này.
 
@@ -33,7 +36,8 @@ Cấu hình: sao chép `.env.example` thành `.env` và điền giá trị – c
 
 **Cho khách hàng (cô dâu, chú rể)**
 - Đăng ký / đăng nhập, quản lý nhiều thiệp
-- 4 mẫu: Hồng Phấn, Song Hỷ (đỏ – vàng truyền thống), Thanh Lịch, Đêm Sao
+- 7 mẫu: Hồng Phấn, Song Hỷ (đỏ – vàng truyền thống), Thanh Lịch (miễn phí) và Đêm Sao, Vườn Xanh, Hoài Niệm, Sen Hồng (Cao cấp)
+- **Màu chủ đạo & phông chữ tự chọn** (Cao cấp): bảng màu gợi ý + chọn màu bất kỳ, 6 phông chữ viết tay và 5 phông tiêu đề (đều hỗ trợ tiếng Việt)
 - Trình chỉnh sửa có xem trước trực tiếp trên khung điện thoại, tự động lưu
 - Thông tin cô dâu chú rể, bố mẹ hai bên, nhiều sự kiện (vu quy, thành hôn, tiệc cưới…)
 - Ngày âm lịch tính tự động ("Tức ngày 09 tháng 01 năm Đinh Mùi")
@@ -48,6 +52,21 @@ Cấu hình: sao chép `.env.example` thành `.env` và điền giá trị – c
 - **Nhập khách từ Excel**: tệp .xlsx / .csv hoặc dán thẳng từ Excel / Google Sheets, tự nhận cột, xem trước, bỏ tên trùng (đọc ngay trên trình duyệt)
 - **Mã QR của link thiệp** để in lên thiệp giấy / bảng chào (tải PNG hoặc SVG khổ lớn)
 - **Email báo ngay** cho cô dâu chú rể khi có khách xác nhận hoặc gửi lời chúc (bật/tắt từng loại, tối đa 30 email/thiệp/ngày)
+- **Song ngữ Việt – Anh**: khách chọn VI / EN trên thiệp; trình duyệt tiếng nước ngoài tự mở bản tiếng Anh; chọn ngôn ngữ cho link riêng từng khách;
+  câu tiếng Anh mặc định và tự dịch tên sự kiện quen thuộc (Lễ Thành Hôn → Wedding Ceremony…)
+- **Xếp bàn tiệc** (trang Khách mời → Xếp bàn): thêm bàn, kéo thả hoặc bấm chọn để xếp, tự xếp theo nhà trai / nhà gái và nhóm,
+  cảnh báo quá chỗ, in sơ đồ kèm bảng tra cứu tên → bàn cho lễ tân, tải CSV; tuỳ chọn cho khách thấy "Bàn của bạn" trên link riêng
+- **Album ảnh của khách**: khách gửi ảnh chụp trong đám cưới ngay trên thiệp (ảnh được thu nhỏ trên điện thoại trước khi tải),
+  tuỳ chọn duyệt trước khi hiện, tải toàn bộ về dạng .zip; ảnh khách gửi không tính vào dung lượng của chủ thiệp
+
+**Gói Miễn phí / Cao cấp**
+- Miễn phí: 3 mẫu cơ bản, album 6 ảnh, album khách 30 ảnh, có dòng "Tạo thiệp tại …" cuối thiệp; đầy đủ RSVP, lời chúc, VietQR, link riêng, xếp bàn, song ngữ
+- Cao cấp (thanh toán một lần cho mỗi thiệp, giá đặt bằng `PREMIUM_PRICE`): thêm 4 mẫu, màu & phông chữ, nhạc nền, album 20 ảnh, album khách 1.000 ảnh, bỏ dòng giới thiệu
+- Chủ thiệp thử mọi tính năng Cao cấp trong trình chỉnh sửa; khách mời thấy bản Miễn phí cho tới khi nâng cấp (chủ thiệp được nhắc khi xuất bản)
+- Thanh toán **PayOS** (VietQR, tự nâng cấp khi webhook báo tiền về, trang kết quả tự hỏi lại PayOS nếu webhook chậm)
+  hoặc **chuyển khoản thủ công** (hiện mã VietQR có sẵn số tiền + nội dung, quản trị viên bấm xác nhận); email biên nhận
+- **Đối tác giới thiệu** (studio, wedding planner): link `/?ref=mã` (ghi nhớ 60 ngày) hoặc nhập mã khi nâng cấp → khách được giảm giá,
+  đối tác nhận hoa hồng; mỗi đối tác có trang báo cáo riêng `/doi-tac/<mã bí mật>` kèm mã QR link giới thiệu
 
 **Tài khoản & an toàn**
 - **Đăng nhập bằng Google** (tự liên kết với tài khoản cùng email; tài khoản tạo bằng Google có thể đặt thêm mật khẩu)
@@ -63,6 +82,9 @@ Cấu hình: sao chép `.env.example` thành `.env` và điền giá trị – c
 - Người dùng: tìm kiếm, khoá / mở khoá, cấp / bỏ quyền quản trị, xoá
 - Thiệp cưới: lọc theo trạng thái, khoá thiệp kèm lý do (chủ thiệp thấy lý do, khách không mở được), xoá
 - Sao lưu: danh sách bản sao lưu, nút "Sao lưu ngay"
+- Doanh thu, số thiệp Cao cấp, hoa hồng chưa trả; tặng / thu hồi gói Cao cấp cho từng thiệp
+- Đơn hàng: lọc, tìm theo mã / email, xác nhận đã nhận tiền (chuyển khoản), huỷ; đơn chuyển khoản chưa trả tự hết hạn sau 7 ngày
+- Đối tác: tạo mã giới thiệu, % giảm giá cho khách, % hoa hồng, tạm dừng, ghi nhận đã trả hoa hồng, sao chép link báo cáo
 
 **Cho khách mời**
 - Bìa thiệp mở cửa kèm "Trân trọng kính mời [tên khách]"
@@ -84,6 +106,9 @@ lib/accounts.js           Mật khẩu, xoá thiệp / tài khoản kèm tệp
 lib/admin.js              API trang quản trị
 lib/notify.js             Email báo khách xác nhận / gửi lời chúc
 lib/google.js             Đăng nhập bằng Google (OAuth + PKCE)
+lib/billing.js            Gói Cao cấp: giá, PayOS (tạo link, webhook), chuyển khoản, đối tác giới thiệu
+lib/album.js              Album ảnh khách gửi (vé tải ảnh, duyệt, tải .zip)
+lib/seating.js            Lưu sơ đồ xếp bàn, số bàn trên link riêng của khách
 scripts/make-admin.js     Cấp quyền quản trị cho một email
 scripts/migrate-uploads.js  Chuyển ảnh cũ từ máy chủ lên cloud
 lib/renderer-node.js      Nạp bộ dựng thiệp vào Node (seed, test)
@@ -93,11 +118,15 @@ public/js/invite-page.js    Tương tác trên thiệp (bìa, nhạc, RSVP, lờ
 public/js/lunar.js          Đổi dương lịch → âm lịch
 public/js/qr.js             Mã VietQR + vẽ mã QR (SVG/PNG)
 public/js/sheet.js          Đọc Excel .xlsx / CSV trên trình duyệt
-public/css/invite.css       Giao diện 4 mẫu thiệp
+public/js/plans.js          Giới hạn gói Miễn phí / Cao cấp – dùng chung cho máy chủ và trình duyệt
+public/js/billing.js        Hộp thoại nâng cấp (bảng so sánh, mã giới thiệu, VietQR chuyển khoản)
+public/js/seating.js        Sơ đồ xếp bàn (kéo thả, tự xếp, in)
+public/css/invite.css       Giao diện 7 mẫu thiệp
 data/                     Cơ sở dữ liệu và ảnh/nhạc đã tải lên (tự tạo khi chạy)
 ```
 
-Thêm mẫu thiệp mới: thêm một mục vào `TEMPLATES` trong `invite-render.js` và một khối `.theme-<tên>` trong `invite.css`.
+Thêm mẫu thiệp mới: thêm một mục vào `TEMPLATES` trong `invite-render.js` (thêm `premium: true` nếu là mẫu Cao cấp) và một khối `.theme-<tên>` trong `invite.css`.
+Đổi quyền lợi từng gói: sửa `LIMITS` và `FEATURES` trong `public/js/plans.js`.
 
 ## Biến môi trường
 
@@ -120,6 +149,9 @@ Xem đầy đủ kèm ví dụ trong `.env.example`.
 | `UPLOAD_QUOTA_MB` | `300` | Dung lượng tối đa mỗi tài khoản |
 | `BACKUP_INTERVAL_HOURS` | `24` | Chu kỳ sao lưu (0 = tắt) |
 | `BACKUP_KEEP` | `14` | Số bản sao lưu giữ lại |
+| `PREMIUM_PRICE` | `199000` | Giá gói Cao cấp cho mỗi thiệp (đồng) |
+| `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` | – | Thanh toán PayOS, tự xác nhận (webhook: `<BASE_URL>/api/payos/webhook`) |
+| `PAY_BANK_BIN`, `PAY_BANK_ACCOUNT`, `PAY_BANK_HOLDER` | – | Chuyển khoản thủ công qua VietQR khi chưa dùng PayOS |
 
 ## Trước khi đưa lên mạng
 
@@ -131,7 +163,10 @@ Xem đầy đủ kèm ví dụ trong `.env.example`.
 4. Đăng ký tài khoản của bạn trên website, rồi chạy `npm run make-admin -- email@cua-ban.com` để có quyền quản trị.
 5. Đặt `CONTACT_EMAIL`, đọc lại và chỉnh `views/terms.html`, `views/privacy.html` cho đúng thực tế
    (đây là bản mẫu – nên nhờ người có chuyên môn pháp lý rà soát).
-6. Sao lưu: bản sao lưu nằm ở `data/backups` (kèm bản trên cloud nếu bật S3). Nên sao chép định kỳ ra nơi khác.
+6. Thanh toán: đặt `PREMIUM_PRICE`; với PayOS điền 3 khoá `PAYOS_*` và khai báo webhook `https://ten-mien-cua-ban/api/payos/webhook`
+   trong my.payos.vn (PayOS gửi một yêu cầu thử để xác nhận URL – server trả thành công). Nếu chưa có PayOS, điền `PAY_BANK_*`
+   rồi vào `/admin` → Đơn hàng để xác nhận các khoản chuyển khoản. Bổ sung chính sách hoàn tiền trong `views/terms.html` (mục 3).
+7. Sao lưu: bản sao lưu nằm ở `data/backups` (kèm bản trên cloud nếu bật S3). Nên sao chép định kỳ ra nơi khác.
    Khôi phục: dừng server, xoá `data/app.db-wal` và `data/app.db-shm` (nếu có), thay `data/app.db` bằng bản sao lưu (đổi tên thành `app.db`), rồi khởi động lại.
 
-Chưa có: thanh toán / gói trả phí, đăng nhập bằng Zalo, gửi thiệp tự động qua Zalo OA / SMS.
+Chưa có: thanh toán MoMo / VNPay, xuất hoá đơn điện tử, đăng nhập bằng Zalo, gửi thiệp tự động qua Zalo OA / SMS.

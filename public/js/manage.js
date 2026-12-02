@@ -40,7 +40,10 @@
     renderKpis();
     renderRsvps();
     renderWishes();
-    initGuests(title).catch((e) => toast(e.message, 'error'));
+    initGuests(title).then(() => { guestsReady = true; if (location.hash === '#seating') showSeating(); })
+      .catch((e) => toast(e.message, 'error'));
+    loadAlbum();
+    bindAlbum();
     bindTabs();
     $('search').addEventListener('input', renderRsvps);
     $('filter').addEventListener('change', renderRsvps);
@@ -51,13 +54,15 @@
     const show = (tab) => {
       document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
       document.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== tab; });
+      if (tab === 'seating' && guestsReady) showSeating();
+      if (tab === 'album') loadAlbum();
     };
     document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
       show(b.dataset.tab);
       history.replaceState(null, '', `#${b.dataset.tab}`);
     }));
     const hash = location.hash.slice(1);
-    if (['rsvp', 'wishes', 'guests'].includes(hash)) show(hash);
+    if (['rsvp', 'wishes', 'guests', 'seating', 'album'].includes(hash)) show(hash);
     if (hash === 'links') show('guests'); // link cũ
   }
 
@@ -158,6 +163,75 @@
     }));
   }
 
+  // ------------------------------------------------------------ xếp bàn
+  let guestsReady = false;
+  function showSeating() {
+    Seating.show($('seatingPane'), {
+      id,
+      title,
+      slug: inv.slug,
+      guests: () => guests,
+      rsvps: () => rsvps,
+    });
+  }
+
+  // ------------------------------------------------------------ album ảnh khách gửi lên thiệp
+  let album = null;
+  async function loadAlbum() {
+    try {
+      album = await api(`/api/invitations/${id}/album`);
+      renderAlbum();
+    } catch (e) {
+      $('albumBox').innerHTML = `<p class="form-error">${esc(e.message)}</p>`;
+    }
+  }
+
+  function renderAlbum() {
+    const { photos, limit } = album;
+    const cfg = inv.data?.album || {};
+    const waiting = photos.filter((p) => p.hidden).length;
+    $('cAlbum').textContent = photos.length;
+    const head = `<div class="toolbar">
+      <p class="hint" style="margin:0;max-width:640px">${cfg.enabled
+        ? `Khách đã gửi <b>${photos.length}</b> / ${limit.toLocaleString('vi-VN')} ảnh${cfg.moderation ? ` · ảnh mới cần bạn bấm "Hiện" mới xuất hiện trên thiệp${waiting ? ` (<b>${waiting}</b> ảnh đang chờ)` : ''}` : ''}.`
+        : `Album khách đang tắt. Bật ở <a href="/editor/${id}">trình chỉnh sửa</a> → mục "Album ảnh của khách" để khách gửi ảnh chụp trong ngày cưới.`}</p>
+      ${photos.length ? `<a class="btn btn-primary btn-sm" href="/api/invitations/${id}/album.zip" download>Tải tất cả ảnh (.zip)</a>` : ''}
+    </div>`;
+    $('albumBox').innerHTML = head + (photos.length
+      ? `<div class="album-grid">${photos.map((p) => `
+        <figure class="album-item${p.hidden ? ' is-hidden' : ''}" data-pid="${p.id}">
+          <a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" alt="Ảnh của ${esc(p.uploader || 'khách')}" loading="lazy"></a>
+          ${p.hidden ? `<span class="pill no">${cfg.moderation ? 'Chờ duyệt' : 'Đang ẩn'}</span>` : ''}
+          <figcaption><b>${esc(p.uploader || 'Khách')}</b><span>${formatTime(p.createdAt)}</span></figcaption>
+          <div class="album-acts">
+            <button class="btn btn-ghost btn-sm" type="button" data-album-toggle>${p.hidden ? (cfg.moderation ? 'Duyệt & hiện' : 'Hiện') : 'Ẩn'}</button>
+            <button class="icon-btn del" type="button" data-album-del aria-label="Xoá ảnh">✕</button>
+          </div>
+        </figure>`).join('')}</div>`
+      : `<div class="card empty-sm">Chưa có ảnh nào.${cfg.enabled ? ' Khi khách gửi ảnh từ thiệp, ảnh sẽ hiện ở đây.' : ''}</div>`);
+  }
+
+  function bindAlbum() {
+    $('albumBox').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button');
+      const fig = e.target.closest('[data-pid]');
+      if (!btn || !fig || !album) return;
+      const p = album.photos.find((x) => String(x.id) === fig.dataset.pid);
+      if (!p) return;
+      try {
+        if (btn.hasAttribute('data-album-toggle')) {
+          await api(`/api/invitations/${id}/album/${p.id}`, { method: 'PATCH', body: { hidden: !p.hidden } });
+          p.hidden = !p.hidden;
+        } else if (btn.hasAttribute('data-album-del')) {
+          if (!(await confirmBox('Xoá ảnh này?', 'Ảnh sẽ bị xoá vĩnh viễn khỏi album.', { okText: 'Xoá ảnh', danger: true }))) return;
+          await api(`/api/invitations/${id}/album/${p.id}`, { method: 'DELETE' });
+          album.photos = album.photos.filter((x) => x !== p);
+        }
+        renderAlbum();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+
   // ------------------------------------------------------------ danh sách khách mời (mỗi khách một link riêng)
   let guests = [];
   let title = '';
@@ -227,7 +301,7 @@
     $('guestTable').innerHTML = `<table class="tbl">
       <thead><tr><th>Khách mời</th><th>Khách của</th><th>Dự kiến</th><th>Tình trạng</th><th></th></tr></thead>
       <tbody>${list.map((g) => `<tr data-gid="${g.id}">
-        <td><b>${esc(g.name)}</b><span class="cell-sub">${[g.group, g.phone].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</span></td>
+        <td><b>${esc(g.name)}</b>${g.lang === 'en' ? ' <span class="pill muted" title="Link riêng mở bản tiếng Anh">EN</span>' : ''}<span class="cell-sub">${[g.group, g.phone].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</span></td>
         <td>${sideName(g.side)}</td>
         <td>${g.expected} người</td>
         <td>${guestStatus(g)}</td>
@@ -255,10 +329,16 @@
         <label class="field"><span>Số người dự kiến</span><input name="expected" type="number" min="1" max="20" value="${g.expected || 1}"></label>
         <label class="field"><span>Số điện thoại</span><input name="phone" maxlength="20" inputmode="tel" value="${esc(g.phone || '')}"></label>
       </div>
-      <label class="field"><span>Ghi chú riêng</span><input name="note" maxlength="200" value="${esc(g.note || '')}" placeholder="Chỉ bạn thấy"></label>
+      <div class="grid2">
+        <label class="field"><span>Ghi chú riêng</span><input name="note" maxlength="200" value="${esc(g.note || '')}" placeholder="Chỉ bạn thấy"></label>
+        <label class="field"><span>Ngôn ngữ thiệp</span><select name="lang">
+          <option value="">Tiếng Việt</option>
+          <option value="en"${g.lang === 'en' ? ' selected' : ''}>English</option>
+        </select>${inv.data?.bilingual ? '' : '<small>Cần bật "Song ngữ" trong trình chỉnh sửa</small>'}</label>
+      </div>
       <p class="form-error" data-err></p>`;
   }
-  const readForm = (el) => Object.fromEntries(['name', 'group', 'side', 'expected', 'phone', 'note']
+  const readForm = (el) => Object.fromEntries(['name', 'group', 'side', 'expected', 'phone', 'note', 'lang']
     .map((k) => [k, el.querySelector(`[name="${k}"]`).value.trim()]));
 
   function addGuestModal() {

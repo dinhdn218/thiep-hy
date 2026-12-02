@@ -35,9 +35,12 @@ if (q.invitationBySlug.get('demo')) {
   console.log('Thiệp demo đã có sẵn: /thiep/demo');
 } else {
   const data = InviteRenderer.sampleData('blush');
+  data.album = { enabled: true, moderation: false };
+  data.bilingual = true;
   const { lastInsertRowid } = q.insertInvitation.run(users.user.id, 'demo', JSON.stringify(data), t, t);
   const id = Number(lastInsertRowid);
   q.updateInvitation.run('demo', JSON.stringify(data), 1, t, id);
+  q.setPlan.run('premium', t, id); // thiệp demo ở gói Cao cấp để xem đủ tính năng
 
   const guests = [
     ['Trần Thu Trang', '0901000001', 1, 2, 'bride', ''],

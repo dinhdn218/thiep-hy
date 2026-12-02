@@ -37,6 +37,9 @@
     d.gifts.groom = d.gifts.groom || {};
     d.gifts.bride = d.gifts.bride || {};
     d.music = d.music || { url: '' };
+    d.album = d.album && typeof d.album === 'object' ? d.album : { enabled: false, moderation: false };
+    d.style = d.style && typeof d.style === 'object' ? d.style : {};
+    if (d.bilingual === undefined) d.bilingual = false;
     for (const k of ['effects', 'rsvpEnabled', 'wishesEnabled', 'notifyRsvp', 'notifyWishes']) if (d[k] === undefined) d[k] = true;
     return d;
   }
@@ -51,7 +54,9 @@
     }
     data = normalize(inv.data);
     buildTemplatePicker();
+    buildStylePickers();
     buildBankSelects();
+    form.querySelectorAll('[data-en]').forEach((el) => { el.placeholder = R.EN_DEFAULTS[el.dataset.en] || ''; });
     form.querySelectorAll('[data-k]').forEach(fill);
     renderList('events');
     renderList('story');
@@ -61,10 +66,16 @@
     $('slug').value = inv.slug;
     updateHeader();
     updatePublishUI();
+    updatePlanUI();
     bind();
     $('publishBtn').disabled = !!inv.blocked;
     sendPreview(true);
     notifyInfo();
+    // quay lại từ trang thanh toán bị huỷ: mở lại hộp thoại nâng cấp
+    if (new URLSearchParams(location.search).has('upgrade')) {
+      history.replaceState(null, '', location.pathname);
+      if (!isPremium()) openUpgrade();
+    }
   }
 
   // Email nhận thông báo khi có khách phản hồi
@@ -117,6 +128,7 @@
     saveTimer = setTimeout(save, 900);
     sendPreview();
     updateHeader();
+    updatePlanBanner();
   }
 
   async function save() {
@@ -151,18 +163,26 @@
   // ------------------------------------------------------------ xem trước
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
-    if (e.data?.type === 'invite:ready') { previewReady = true; sendPreview(true); }
+    if (e.data?.type === 'invite:ready') { previewReady = true; previewLang = 'vi'; sendPreview(true); }
   });
 
   function sendPreview(now) {
     if (!previewReady || !data) return;
     clearTimeout(previewTimer);
-    const send = () => frame.contentWindow.postMessage({ type: 'invite:data', data }, location.origin);
+    const send = () => frame.contentWindow.postMessage({ type: 'invite:data', data, premium: isPremium() }, location.origin);
     if (now) send(); else previewTimer = setTimeout(send, 120);
   }
 
   function scrollPreview(selector) {
     if (previewReady && selector) frame.contentWindow.postMessage({ type: 'invite:scroll', selector }, location.origin);
+  }
+
+  // Khung xem trước hiện bản tiếng Anh khi đang sửa mục "Song ngữ"
+  let previewLang = 'vi';
+  function setPreviewLang(lang) {
+    if (!previewReady || lang === previewLang) return;
+    previewLang = lang;
+    frame.contentWindow.postMessage({ type: 'invite:lang', lang }, location.origin);
   }
 
   function fitPhone() {
@@ -180,10 +200,99 @@
   function buildTemplatePicker() {
     const box = $('tplPick');
     box.innerHTML = Object.entries(R.TEMPLATES).map(([k, t]) => `
-      <button type="button" class="pick${data.template === k ? ' on' : ''}" data-tpl="${k}">
+      <button type="button" class="pick${data.template === k ? ' on' : ''}" data-tpl="${k}" title="${esc(t.desc)}${t.premium ? ' · mẫu Cao cấp' : ''}">
         <div class="pick-swatch" style="background:linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[2]});color:${t.swatch[1]}">N&amp;A</div>
         <b>${esc(t.name)}</b>
+        ${t.premium ? '<i class="pro-star" aria-label="Mẫu Cao cấp">★</i>' : ''}
       </button>`).join('');
+  }
+
+  // ------------------------------------------------------------ màu chủ đạo & phông chữ (gói Cao cấp)
+  const ACCENTS = ['#c4877f', '#c2566e', '#b3141b', '#c0587a', '#8e5ea2', '#2f6f8f', '#4d6a47', '#7b4f2c', '#b08a3e', '#2f3a33'];
+  function buildStylePickers() {
+    form.querySelectorAll('[data-font]').forEach((sel) => {
+      sel.innerHTML = '<option value="">Theo mẫu thiệp</option>'
+        + Object.entries(R.FONTS[sel.dataset.font]).map(([k, f]) => `<option value="${k}">${esc(f.name)}</option>`).join('');
+    });
+    renderColors();
+  }
+  function renderColors() {
+    const cur = /^#[0-9a-f]{6}$/i.test(data.style.accent || '') ? data.style.accent.toLowerCase() : '';
+    const custom = cur && !ACCENTS.includes(cur);
+    $('colorPick').innerHTML = `<button type="button" class="swatch auto${cur ? '' : ' on'}" data-accent="" title="Dùng màu của mẫu thiệp">Theo mẫu</button>`
+      + ACCENTS.map((c) => `<button type="button" class="swatch${cur === c ? ' on' : ''}" data-accent="${c}" style="background:${c}" aria-label="Màu ${c}"></button>`).join('')
+      + `<label class="swatch custom${custom ? ' on' : ''}" title="Chọn màu khác"${custom ? ` style="background:${cur}"` : ''}>＋<input type="color" id="accentInput" value="${cur || '#c2566e'}" aria-label="Chọn màu khác"></label>`;
+  }
+
+  // ------------------------------------------------------------ gói Miễn phí / Cao cấp
+  const isPremium = () => inv?.plan === 'premium';
+
+  function updatePlanUI() {
+    const premium = isPremium();
+    const chip = $('planChip');
+    chip.hidden = false;
+    chip.className = `plan-chip${premium ? ' premium' : ''}`;
+    chip.textContent = premium ? '★ Cao cấp' : 'Gói Miễn phí';
+    chip.title = premium ? 'Thiệp đã mở khoá toàn bộ tính năng' : 'Bấm "Nâng cấp" để mở khoá mẫu cao cấp, nhạc nền, màu sắc riêng…';
+    $('upgradeBtn').hidden = premium;
+    document.body.classList.toggle('is-premium', premium);
+    const lim = Plans.limits(inv.plan);
+    $('albumHint').innerHTML = `Gói ${premium ? 'Cao cấp' : 'Miễn phí'} nhận tối đa <b>${lim.guestAlbum.toLocaleString('vi-VN')} ảnh</b>${premium ? '' : ` (Cao cấp: ${Plans.LIMITS.premium.guestAlbum.toLocaleString('vi-VN')} ảnh)`}. <a href="/manage/${inv.id}#album">Xem ảnh khách đã gửi →</a>`;
+    updatePlanBanner();
+    renderGallery();
+  }
+
+  function updatePlanBanner() {
+    const banner = $('planBanner');
+    const used = isPremium() ? [] : Plans.premiumUsage(data);
+    banner.hidden = !used.length;
+    if (!used.length) return;
+    banner.innerHTML = `<div><b>Thiệp đang dùng tính năng Cao cấp</b><span>${used.map((u) => esc(u.label)).join(' · ')}</span>
+      <small>Khung xem trước hiện đầy đủ, còn khách mời sẽ thấy bản gói Miễn phí cho tới khi bạn nâng cấp.</small></div>
+      <button type="button" class="btn btn-gold btn-sm" data-upgrade>★ Nâng cấp</button>`;
+  }
+
+  function openUpgrade() {
+    Billing.upgradeModal({
+      id: inv.id,
+      title: coupleTitle(),
+      onPaid() {
+        inv.plan = 'premium';
+        updatePlanUI();
+        sendPreview(true);
+      },
+    });
+  }
+
+  // Xuất bản khi đang dùng tính năng Cao cấp mà chưa nâng cấp: hỏi người dùng muốn làm gì
+  function premiumGate(used) {
+    return new Promise((resolve) => {
+      let choice = 'cancel';
+      modal(`
+        <h2 style="font-size:22px">Thiệp đang dùng tính năng Cao cấp</h2>
+        <p style="color:var(--muted);margin:-4px 0 8px">Với gói Miễn phí, khách mời sẽ chưa thấy:</p>
+        <ul class="plan-list">${used.map((u) => `<li>${esc(u.label)}</li>`).join('')}</ul>
+        <p class="hint">Bạn có thể xuất bản ngay rồi nâng cấp sau – thiệp tự hiện đầy đủ ngay khi nâng cấp xong, không cần gửi lại link.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-text" data-close>Huỷ</button>
+          <button type="button" class="btn btn-ghost" data-choice="free">Xuất bản bản Miễn phí</button>
+          <button type="button" class="btn btn-gold" data-choice="upgrade">★ Nâng cấp</button>
+        </div>`, {
+        onMount(el, close) {
+          el.querySelectorAll('[data-choice]').forEach((b) => b.addEventListener('click', () => { choice = b.dataset.choice; close(); }));
+        },
+        onClose() { resolve(choice); },
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ tên sự kiện tiếng Anh (mục Song ngữ)
+  function renderEventsEn() {
+    const box = $('eventsEn');
+    box.innerHTML = data.events.map((e, i) => `
+      <label class="field"><span>Sự kiện ${i + 1}${e.title ? ` – "${esc(e.title)}"` : ''}</span>
+        <input data-k="events.${i}.titleEn" maxlength="60" placeholder="${esc(R.translateEvent(e.title) || 'Wedding Celebration')}"></label>`).join('');
+    box.querySelectorAll('[data-k]').forEach(fill);
   }
 
   // ------------------------------------------------------------ danh sách lặp (sự kiện, chuyện tình)
@@ -236,6 +345,7 @@
     box.querySelectorAll('[data-k]').forEach(fill);
     refreshImages(box);
     form.querySelector(`[data-add="${name}"]`).disabled = arr.length >= cfg.max;
+    if (name === 'events') renderEventsEn();
   }
 
   // ------------------------------------------------------------ ảnh
@@ -265,8 +375,9 @@
   const GALLERY_MAX = 20;
   function renderGallery() {
     const g = data.gallery;
+    const freeMax = isPremium() ? Infinity : Plans.LIMITS.free.gallery;
     $('galGrid').innerHTML = g.map((src, i) => `
-      <div class="gal-item${i === 0 ? ' first' : ''}">
+      <div class="gal-item${i === 0 ? ' first' : ''}${i >= freeMax ? ' over' : ''}">
         <img src="${esc(R.safeUrl(src))}" alt="Ảnh ${i + 1}">
         <div class="tools">
           <button type="button" data-gal-move="${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Sang trái">←</button>
@@ -276,6 +387,9 @@
       </div>`).join('');
     $('galCount').textContent = `(${g.length}/${GALLERY_MAX})`;
     $('galAdd').disabled = g.length >= GALLERY_MAX;
+    const hint = $('galHint');
+    hint.hidden = g.length <= freeMax;
+    hint.textContent = `Gói Miễn phí hiện ${Plans.LIMITS.free.gallery} ảnh đầu cho khách (ảnh mờ chưa hiển thị). Nâng cấp gói Cao cấp để hiện đủ ${GALLERY_MAX} ảnh.`;
   }
 
   async function addGallery(files) {
@@ -371,6 +485,12 @@
       toast('Bạn hãy chọn ngày cưới trước khi xuất bản.', 'error');
       return openSection('[data-k="weddingDate"]');
     }
+    const used = isPremium() ? [] : Plans.premiumUsage(data);
+    if (used.length) {
+      const choice = await premiumGate(used);
+      if (choice === 'upgrade') return openUpgrade();
+      if (choice !== 'free') return;
+    }
     const btn = $('publishBtn');
     btn.disabled = true;
     try {
@@ -443,15 +563,31 @@
         data.gifts[bankSide[1]].bank = QR.bankByBin(el.value)?.name || '';
         bankHint(bankSide[1]);
       }
+      if (/^events\.\d+\.title$/.test(el.dataset.k)) renderEventsEn();
       changed();
     };
     form.addEventListener('input', onField);
+    form.addEventListener('input', (e) => {
+      if (e.target.id !== 'accentInput') return;
+      data.style.accent = e.target.value.toLowerCase();
+      const lab = e.target.closest('.swatch');
+      $('colorPick').querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s === lab));
+      lab.style.background = e.target.value;
+      changed();
+    });
     form.addEventListener('change', (e) => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') onField(e); });
 
     form.addEventListener('click', (e) => {
       const t = e.target.closest('button');
       if (!t) return;
 
+      if (t.dataset.accent !== undefined) {
+        data.style.accent = t.dataset.accent;
+        renderColors();
+        changed();
+        return;
+      }
+      if (t.hasAttribute('data-upgrade')) { openUpgrade(); return; }
       if (t.dataset.tpl) {
         data.template = t.dataset.tpl;
         form.querySelectorAll('[data-tpl]').forEach((b) => b.classList.toggle('on', b === t));
@@ -520,8 +656,9 @@
 
     // mở một mục thì đóng các mục khác và cuộn khung xem trước tới phần tương ứng
     form.querySelectorAll('details.sec').forEach((d) => d.addEventListener('toggle', () => {
-      if (!d.open) return;
+      if (!d.open) { if (d.id === 'langSec') setPreviewLang('vi'); return; }
       form.querySelectorAll('details.sec[open]').forEach((o) => { if (o !== d) o.open = false; });
+      setPreviewLang(d.id === 'langSec' ? 'en' : 'vi');
       scrollPreview(d.dataset.scroll);
     }));
 
@@ -529,6 +666,7 @@
     $('slug').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveSlug(); } });
     $('saveSlug').addEventListener('click', saveSlug);
     $('publishBtn').addEventListener('click', publish);
+    $('upgradeBtn').addEventListener('click', openUpgrade);
     $('unpublishBtn').addEventListener('click', async () => {
       if (!(await confirmBox('Ngừng xuất bản?', 'Khách mời sẽ không mở được thiệp cho tới khi bạn xuất bản lại.', { okText: 'Ngừng xuất bản', danger: true }))) return;
       try {

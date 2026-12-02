@@ -15,6 +15,10 @@ import { hashPassword, verifyPassword, deleteInvitationFully, deleteUserFully } 
 import { adminRouter } from './lib/admin.js';
 import { notifyOwner } from './lib/notify.js';
 import * as google from './lib/google.js';
+import { Plans } from './lib/renderer-node.js';
+import { billingRoutes, referralCookie, attachReferrer, paymentMethod, premiumPrice, scheduleOrderCleanup } from './lib/billing.js';
+import { albumRoutes } from './lib/album.js';
+import { seatingRoutes, tableOfGuest } from './lib/seating.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -126,6 +130,8 @@ const authLimiter = rateLimit({ windowMs: 15 * 60e3, max: 30 });
 const publicLimiter = rateLimit({ windowMs: 10 * 60e3, max: 20 });
 const uploadLimiter = rateLimit({ windowMs: 10 * 60e3, max: 120 });
 const openLimiter = rateLimit({ windowMs: 10 * 60e3, max: 60 });
+const payLimiter = rateLimit({ windowMs: 10 * 60e3, max: 20 });
+const albumLimiter = rateLimit({ windowMs: 10 * 60e3, max: 80, message: 'Bạn tải ảnh quá nhanh, vui lòng thử lại sau ít phút.' });
 
 // ---------------------------------------------------------------- phiên đăng nhập
 function setSessionCookie(res, token, maxAgeSec) {
@@ -148,6 +154,7 @@ app.use((req, res, next) => {
   next();
 });
 setInterval(() => { q.purgeSessions.run(now()); q.purgeResets.run(now()); }, 6 * 3600e3).unref();
+app.use(referralCookie({ secure: IS_PROD })); // link giới thiệu của đối tác: /?ref=MÃ
 
 const requireApi = (req, res, next) =>
   req.user ? next() : res.status(401).json({ error: 'Vui lòng đăng nhập.' });
@@ -174,6 +181,8 @@ app.get('/api/config', (req, res) => {
     devMail: !mailConfigured() && !IS_PROD,
     siteName: SITE_NAME,
     googleLogin: google.googleConfigured(),
+    premiumPrice: premiumPrice(),
+    payment: paymentMethod(),
   });
 });
 
@@ -188,6 +197,7 @@ app.post('/api/auth/register', authLimiter, json, guard(), async (req, res) => {
   if (req.body?.acceptTerms !== true) return res.status(400).json({ error: 'Bạn cần đồng ý với Điều khoản sử dụng và Chính sách bảo mật.' });
   if (q.userByEmail.get(email)) return res.status(409).json({ error: 'Email này đã được đăng ký.' });
   const { lastInsertRowid } = q.insertUser.run(email, name, await hashPassword(password), now(), now());
+  attachReferrer(Number(lastInsertRowid), parseCookies(req.headers.cookie).ref);
   startSession(res, Number(lastInsertRowid));
   res.json({ user: { id: Number(lastInsertRowid), name, email, role: 'user' } });
 });
@@ -292,6 +302,7 @@ app.get('/auth/google/callback', authLimiter, async (req, res) => {
       const name = profile.name.slice(0, 80) || profile.email.split('@')[0];
       const { lastInsertRowid } = q.insertUser.run(profile.email, name, '', now(), now());
       q.setGoogleSub.run(profile.sub, Number(lastInsertRowid));
+      attachReferrer(Number(lastInsertRowid), parseCookies(req.headers.cookie).ref);
       user = q.userById.get(Number(lastInsertRowid));
     }
   }
@@ -341,6 +352,7 @@ function summary(row) {
     slug: row.slug,
     published: !!row.published,
     blocked: !!row.blocked,
+    plan: row.plan || 'free',
     views: row.views,
     title: `${a} & ${b}`,
     date: data.weddingDate || '',
@@ -368,8 +380,8 @@ app.post('/api/invitations', requireApi, json, (req, res) => {
 });
 
 app.get('/api/invitations/:id', requireApi, loadOwned, (req, res) => {
-  const { id, slug, published, views, blocked, blocked_reason: blockedReason } = req.inv;
-  res.json({ id, slug, published: !!published, views, blocked: !!blocked, blockedReason, data: JSON.parse(req.inv.data) });
+  const { id, slug, published, views, blocked, blocked_reason: blockedReason, plan } = req.inv;
+  res.json({ id, slug, published: !!published, views, blocked: !!blocked, blockedReason, plan: plan || 'free', data: JSON.parse(req.inv.data) });
 });
 
 app.put('/api/invitations/:id', requireApi, loadOwned, json, (req, res) => {
@@ -445,6 +457,7 @@ function guestInput(g) {
     expected: Math.min(20, Math.max(1, parseInt(g.expected, 10) || 1)),
     phone: str(g.phone, 20),
     note: str(g.note, 200),
+    lang: g.lang === 'en' ? 'en' : '',
   };
 }
 const guestOut = (g) => ({
@@ -456,6 +469,7 @@ const guestOut = (g) => ({
   expected: g.expected,
   phone: g.phone,
   note: g.note,
+  lang: g.lang || '',
   openCount: g.open_count,
   firstOpenedAt: g.first_opened_at,
   lastOpenedAt: g.last_opened_at,
@@ -478,7 +492,7 @@ app.post('/api/invitations/:id/guests', requireApi, loadOwned, json, (req, res) 
   const t = now();
   db.exec('BEGIN');
   try {
-    for (const g of items) q.insertGuest.run(req.inv.id, newGuestCode(), g.name, g.group, g.side, g.expected, g.phone, g.note, t);
+    for (const g of items) q.insertGuest.run(req.inv.id, newGuestCode(), g.name, g.group, g.side, g.expected, g.phone, g.note, t, g.lang);
     db.exec('COMMIT');
   } catch (err) {
     db.exec('ROLLBACK');
@@ -490,7 +504,7 @@ app.post('/api/invitations/:id/guests', requireApi, loadOwned, json, (req, res) 
 app.patch('/api/invitations/:id/guests/:gid', requireApi, loadOwned, json, (req, res) => {
   const g = guestInput(req.body);
   if (!g) return res.status(400).json({ error: 'Vui lòng nhập tên khách.' });
-  const r = q.updateGuest.run(g.name, g.group, g.side, g.expected, g.phone, g.note, Number(req.params.gid), req.inv.id);
+  const r = q.updateGuest.run(g.name, g.group, g.side, g.expected, g.phone, g.note, g.lang, Number(req.params.gid), req.inv.id);
   if (!r.changes) return res.status(404).json({ error: 'Không tìm thấy khách.' });
   res.json({ ok: true });
 });
@@ -615,6 +629,11 @@ app.post('/api/public/:slug/wishes', publicLimiter, json, loadPublic, guard({ si
   notifyOwnerOf(req, 'wish', { wish: { name, message }, pending });
 });
 
+// ---------------------------------------------------------------- gói Cao cấp, album khách, xếp bàn
+billingRoutes(app, { json, requireApi, loadOwned, siteOrigin, siteName: SITE_NAME, limiter: payLimiter });
+albumRoutes(app, { json, requireApi, loadOwned, loadPublic, publicLimiter, uploadLimiter: albumLimiter });
+seatingRoutes(app, { json, requireApi, loadOwned });
+
 // ---------------------------------------------------------------- quản trị
 app.use('/api/admin', requireApi, requireAdmin, adminRouter({ json }));
 
@@ -666,6 +685,11 @@ app.get('/manage/:id', requirePage, (req, res) => res.sendFile(view('manage.html
 app.get('/admin', requirePage, (req, res) => (isAdmin(req) ? res.sendFile(view('admin.html')) : res.status(404).sendFile(view('404.html'))));
 app.get('/dieu-khoan', (req, res) => sendLegalPage(res, 'terms.html'));
 app.get('/chinh-sach-bao-mat', (req, res) => sendLegalPage(res, 'privacy.html'));
+app.get('/thanh-toan/ket-qua', requirePage, (req, res) => res.sendFile(view('payment.html')));
+app.get('/doi-tac/:token', (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex');
+  res.sendFile(view('partner.html'));
+});
 
 // Xem trước (dùng trong trình chỉnh sửa và thư viện mẫu ở trang chủ)
 app.get('/preview', (req, res) => {
@@ -682,15 +706,22 @@ app.get('/thiep/:slug', (req, res) => {
   if (!inv || (!live && !canPreview)) {
     return res.status(404).sendFile(view('404.html'));
   }
-  const data = JSON.parse(inv.data);
+  const raw = JSON.parse(inv.data);
+  // khách mời thấy thiệp theo gói (miễn phí: mẫu cơ bản, không nhạc, album rút gọn)
+  const premium = Plans.isPremium(inv.plan);
+  const data = Plans.apply(raw, inv.plan);
   // link riêng của từng khách: /thiep/ten-thiep?k=MÃKHÁCH
   const guestRow = req.query.k ? q.guestByCode.get(str(req.query.k, 20), inv.id) : null;
   const guestRsvp = guestRow && q.rsvpOfGuest.get(guestRow.id);
+  const stripped = canPreview && !premium ? Plans.premiumUsage(raw) : [];
+  const planNote = stripped.length
+    ? `Khách mời đang thấy bản gói Miễn phí (chưa có: ${stripped.map((x) => x.label).join(', ')}). Nâng cấp gói Cao cấp trong trình chỉnh sửa để hiển thị đầy đủ.`
+    : '';
   const notice = inv.blocked
     ? `Thiệp đang bị quản trị viên khoá – khách mời không xem được.${inv.blocked_reason ? ` Lý do: ${inv.blocked_reason}` : ''}`
     : inv.owner_disabled ? 'Tài khoản chủ thiệp đang bị khoá – khách mời không xem được.'
-    : !inv.published ? 'Bản nháp – chỉ bạn xem được. Hãy xuất bản để gửi cho khách mời.'
-    : '';
+    : !inv.published ? `Bản nháp – chỉ bạn xem được. Hãy xuất bản để gửi cho khách mời.${planNote ? ` ${planNote}` : ''}`
+    : planNote;
   const [a, b] = namesOf(data);
   const guest = guestRow ? guestRow.name : str(req.query.to, 80);
   const dateText = /^\d{4}-\d{2}-\d{2}/.test(data.weddingDate || '')
@@ -707,6 +738,9 @@ app.get('/thiep/:slug', (req, res) => {
       guestSide: guestRow ? guestRow.side : '',
       guestExpected: guestRow ? guestRow.expected : 0,
       guestRsvp: guestRsvp ? { attending: !!guestRsvp.attending, guests: guestRsvp.guests } : null,
+      guestTable: guestRow ? tableOfGuest(inv.id, guestRow.id) : '',
+      lang: guestRow?.lang === 'en' || req.query.lang === 'en' ? 'en' : req.query.lang === 'vi' ? 'vi' : '',
+      premium,
     },
   });
 });
@@ -735,9 +769,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`  · Lưu tệp: ${s.driver === 's3' ? `cloud (${s.bucket})` : 'ổ đĩa máy chủ (data/uploads)'}`);
     console.log(`  · Email: ${mailConfigured() ? 'SMTP đã cấu hình' : 'chưa cấu hình SMTP – email được in ra đây'}`);
     console.log(`  · Captcha: ${captchaSiteKey() ? 'Cloudflare Turnstile đang bật' : 'chưa bật (vẫn có bẫy chống bot và giới hạn tần suất)'}`);
+    const pay = paymentMethod();
+    console.log(`  · Thanh toán gói Cao cấp: ${pay === 'payos' ? 'PayOS (tự xác nhận)' : pay === 'bank' ? 'chuyển khoản – quản trị viên xác nhận' : 'chưa bật'}`);
     if (IS_PROD && !process.env.BASE_URL) console.warn('  ! Chưa đặt BASE_URL – email đặt lại mật khẩu sẽ không gửi được.');
   });
   scheduleBackups();
+  scheduleOrderCleanup();
 }
 
 export default app;

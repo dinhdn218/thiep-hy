@@ -42,6 +42,7 @@
       ${inv.blocked
         ? '<span class="badge blocked">Bị khoá</span>'
         : `<span class="badge ${inv.published ? 'live' : 'draft'}">${inv.published ? 'Đã xuất bản' : 'Bản nháp'}</span>`}
+      ${inv.plan === 'premium' ? '<span class="badge premium plan-badge">Cao cấp</span>' : ''}
     </div>`;
   }
 
@@ -73,12 +74,16 @@
           <a class="btn btn-ghost btn-sm" href="/manage/${inv.id}">Khách mời</a>
           <a class="btn btn-ghost btn-sm" href="/thiep/${esc(inv.slug)}" target="_blank" rel="noopener">Xem</a>
           ${inv.published && !inv.blocked ? `<button class="btn btn-ghost btn-sm" data-copy="${esc(inv.slug)}">Sao chép link</button>` : ''}
+          ${inv.plan === 'premium' ? '' : `<button class="btn btn-text btn-sm gold-text" data-upgrade="${inv.id}" data-title="${esc(inv.title)}">★ Nâng cấp</button>`}
           <button class="btn btn-text btn-sm" data-del="${inv.id}" title="Xoá thiệp" aria-label="Xoá thiệp">Xoá</button>
         </div>
       </article>`).join('')}</div>`;
 
     list.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', () => {
       copy(`${location.origin}/thiep/${btn.dataset.copy}`).then(() => toast('Đã sao chép đường link thiệp', 'ok'));
+    }));
+    list.querySelectorAll('[data-upgrade]').forEach((btn) => btn.addEventListener('click', () => {
+      Billing.upgradeModal({ id: btn.dataset.upgrade, title: btn.dataset.title, onPaid: load });
     }));
     list.querySelectorAll('[data-del]').forEach((btn) => btn.addEventListener('click', async () => {
       const ok = await confirmBox('Xoá thiệp này?', 'Thiệp, danh sách xác nhận tham dự và lời chúc sẽ bị xoá vĩnh viễn. Link đã gửi cho khách sẽ không mở được nữa.', { okText: 'Xoá vĩnh viễn', danger: true });
@@ -174,9 +179,10 @@
         ${Object.entries(T).map(([k, t]) => `
           <button type="button" class="pick${k === choice ? ' on' : ''}" data-t="${k}">
             <div class="pick-swatch" style="background:linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[2]});color:${t.swatch[1]}">N &amp; A</div>
-            <b>${esc(t.name)}</b><small>${esc(t.desc)}</small>
+            <b>${esc(t.name)}</b><small>${esc(t.desc)}${t.premium ? '<br><span class="gold-text">★ Cao cấp</span>' : ''}</small>
           </button>`).join('')}
       </div>
+      <p class="hint" style="margin-top:12px">Mẫu ★ Cao cấp dùng thử thoải mái trong trình chỉnh sửa; khách mời sẽ thấy mẫu này sau khi bạn nâng cấp thiệp.</p>
       <div class="modal-actions">
         <button class="btn btn-ghost" data-close>Huỷ</button>
         <button class="btn btn-primary" data-create>Tạo thiệp</button>

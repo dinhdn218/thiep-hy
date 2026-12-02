@@ -27,7 +27,9 @@
     .pill.warn { background: var(--warn-soft); color: var(--warn); }
     .pill.info { background: #eaf1fb; color: #2c5f9e; }
     .more { display: flex; justify-content: center; padding: 14px; }
-    .kpis.k6 { grid-template-columns: repeat(3, 1fr); }
+    .kpis.k6 { grid-template-columns: repeat(4, 1fr); }
+    .tbl code { font-size: 12.5px; }
+    .link-row { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
     @media (max-width: 760px) { .kpis.k6 { grid-template-columns: repeat(2, 1fr); } }
     .kpi small { display: block; color: var(--muted); font-size: 12.5px; }
   </style>
@@ -57,6 +59,8 @@
       <button class="on" data-tab="overview">Tổng quan</button>
       <button data-tab="users">Người dùng<span class="count" id="cUsers">0</span></button>
       <button data-tab="invitations">Thiệp cưới<span class="count" id="cInv">0</span></button>
+      <button data-tab="orders">Đơn hàng<span class="count" id="cOrders">0</span></button>
+      <button data-tab="partners">Đối tác</button>
       <button data-tab="backups">Sao lưu</button>
     </nav>
 
@@ -88,6 +92,7 @@
             <option value="published">Đang xuất bản</option>
             <option value="draft">Bản nháp</option>
             <option value="blocked">Bị khoá</option>
+            <option value="premium">Gói Cao cấp</option>
           </select>
         </div>
       </div>
@@ -97,6 +102,42 @@
           <tbody id="invRows"></tbody>
         </table>
         <div class="more" id="invMore" hidden><button class="btn btn-ghost btn-sm">Xem thêm</button></div>
+      </div>
+    </section>
+
+    <section data-pane="orders" hidden>
+      <div class="toolbar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="input" id="ordSearch" placeholder="Tìm mã đơn, email, link thiệp…" type="search" style="width:260px">
+          <select class="input" id="ordStatus" style="width:auto">
+            <option value="all">Tất cả</option>
+            <option value="pending">Chờ thanh toán</option>
+            <option value="paid">Đã thanh toán</option>
+            <option value="cancelled">Đã huỷ</option>
+            <option value="expired">Hết hạn</option>
+          </select>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Đơn</th><th>Khách hàng / Thiệp</th><th>Số tiền</th><th>Đối tác</th><th>Trạng thái</th><th>Thời gian</th><th></th></tr></thead>
+          <tbody id="ordRows"></tbody>
+        </table>
+        <div class="more" id="ordMore" hidden><button class="btn btn-ghost btn-sm">Xem thêm</button></div>
+      </div>
+      <p class="hint" style="margin-top:14px">Chuyển khoản thủ công: đối chiếu sao kê ngân hàng theo <b>nội dung chuyển khoản</b> (dạng TH0001234) và số tiền, rồi bấm "Đã nhận tiền" – thiệp được nâng cấp ngay và khách nhận email biên nhận. Đơn thanh toán qua PayOS tự chuyển sang "Đã thanh toán". Đơn chuyển khoản chưa trả sau 7 ngày tự hết hạn.</p>
+    </section>
+
+    <section data-pane="partners" hidden>
+      <div class="toolbar">
+        <p class="hint" style="margin:0;max-width:660px">Đối tác (studio ảnh, wedding planner, nhà hàng tiệc cưới…) chia sẻ link giới thiệu. Người đăng ký qua link được giảm giá khi nâng cấp, đối tác nhận hoa hồng trên mỗi đơn đã thanh toán và tự xem báo cáo qua link riêng.</p>
+        <button class="btn btn-primary btn-sm" id="partnerAdd" type="button">+ Thêm đối tác</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Đối tác</th><th>Mã · ưu đãi</th><th>Người dùng</th><th>Đơn · Doanh thu</th><th>Hoa hồng</th><th></th></tr></thead>
+          <tbody id="partnerRows"></tbody>
+        </table>
       </div>
     </section>
 
