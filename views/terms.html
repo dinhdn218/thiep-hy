@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+  BẢN MẪU – chủ website cần đọc lại, sửa cho đúng mô hình kinh doanh thực tế
+  (tên pháp nhân, địa chỉ, thu phí hay miễn phí…) và nên nhờ người có chuyên môn pháp lý rà soát
+  trước khi chạy chính thức. {{SITE_NAME}}, {{CONTACT_EMAIL}}, {{UPDATED}} được máy chủ tự điền
+  từ biến môi trường SITE_NAME, CONTACT_EMAIL, LEGAL_UPDATED.
+-->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Điều khoản sử dụng – {{SITE_NAME}}</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="app-bar">
+    <div class="container">
+      <a class="logo" href="/"><span class="logo-mark">囍</span>{{SITE_NAME}}</a>
+      <div class="user-chip"><a class="btn btn-text btn-sm" href="/chinh-sach-bao-mat">Chính sách bảo mật</a></div>
+    </div>
+  </header>
+
+  <main class="legal">
+    <h1>Điều khoản sử dụng</h1>
+    <p class="updated">Cập nhật lần cuối: {{UPDATED}}</p>
+
+    <nav class="toc" aria-label="Mục lục">
+      <b>Nội dung</b>
+      <ol>
+        <li><a href="#chap-nhan">Chấp nhận điều khoản</a></li>
+        <li><a href="#tai-khoan">Tài khoản</a></li>
+        <li><a href="#dich-vu">Dịch vụ</a></li>
+        <li><a href="#noi-dung">Nội dung của bạn</a></li>
+        <li><a href="#cam">Nội dung bị cấm</a></li>
+        <li><a href="#khach-moi">Thông tin khách mời</a></li>
+        <li><a href="#mung-cuoi">Hộp mừng cưới</a></li>
+        <li><a href="#xu-ly">Xử lý vi phạm</a></li>
+        <li><a href="#trach-nhiem">Giới hạn trách nhiệm</a></li>
+        <li><a href="#cham-dut">Chấm dứt sử dụng</a></li>
+        <li><a href="#thay-doi">Thay đổi điều khoản</a></li>
+        <li><a href="#lien-he">Luật áp dụng và liên hệ</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="chap-nhan">1. Chấp nhận điều khoản</h2>
+    <p>{{SITE_NAME}} là dịch vụ giúp bạn tạo thiệp cưới online, gửi đường link cho khách mời, nhận xác nhận tham dự và lời chúc. Khi tạo tài khoản hoặc sử dụng dịch vụ, bạn xác nhận đã đọc, hiểu và đồng ý với Điều khoản sử dụng này cùng <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>. Nếu không đồng ý, vui lòng không sử dụng dịch vụ.</p>
+
+    <h2 id="tai-khoan">2. Tài khoản</h2>
+    <ul>
+      <li>Bạn cần từ đủ 16 tuổi trở lên và cung cấp thông tin đăng ký chính xác.</li>
+      <li>Bạn chịu trách nhiệm giữ bí mật mật khẩu và mọi hoạt động diễn ra dưới tài khoản của mình. Hãy báo ngay cho chúng tôi nếu phát hiện tài khoản bị truy cập trái phép.</li>
+      <li>Mỗi người chỉ nên dùng một tài khoản; không chia sẻ, mua bán hoặc chuyển nhượng tài khoản.</li>
+    </ul>
+
+    <h2 id="dich-vu">3. Dịch vụ</h2>
+    <p>Chúng tôi cố gắng duy trì dịch vụ ổn định nhưng không cam kết dịch vụ hoạt động liên tục, không gián đoạn hoặc không có lỗi. Chúng tôi có thể bổ sung, thay đổi hoặc ngừng một phần tính năng, và sẽ thông báo trước một khoảng thời gian hợp lý nếu thay đổi ảnh hưởng đáng kể tới thiệp bạn đã tạo. Mỗi tài khoản có giới hạn dung lượng lưu trữ ảnh và nhạc.</p>
+
+    <h2 id="noi-dung">4. Nội dung của bạn</h2>
+    <ul>
+      <li>Bạn giữ toàn bộ quyền đối với chữ, ảnh, nhạc và thông tin bạn đưa lên thiệp ("Nội dung").</li>
+      <li>Bạn cho phép {{SITE_NAME}} lưu trữ, sao lưu, xử lý kỹ thuật (ví dụ thu nhỏ ảnh) và hiển thị Nội dung cho những người có đường link thiệp, chỉ nhằm mục đích cung cấp dịch vụ cho bạn. Quyền này chấm dứt khi bạn xoá thiệp hoặc tài khoản (trừ bản sao lưu được giữ trong thời gian ngắn như nêu ở Chính sách bảo mật).</li>
+      <li>Bạn cam đoan có quyền sử dụng Nội dung, bao gồm sự đồng ý của những người xuất hiện trong ảnh, quyền sử dụng bài hát làm nhạc nền và thông tin của người thân được ghi trên thiệp.</li>
+      <li>Thiệp đã xuất bản có thể được xem bởi bất kỳ ai có đường link. Hãy cân nhắc trước khi đưa lên thông tin nhạy cảm.</li>
+    </ul>
+
+    <h2 id="cam">5. Nội dung bị cấm</h2>
+    <p>Bạn không được dùng {{SITE_NAME}} để tạo, lưu trữ hoặc chia sẻ nội dung:</p>
+    <ul>
+      <li>Vi phạm pháp luật Việt Nam, thuần phong mỹ tục, hoặc kích động bạo lực, thù ghét, phân biệt đối xử;</li>
+      <li>Khiêu dâm, xúc phạm danh dự, nhân phẩm hoặc xâm phạm đời tư của người khác;</li>
+      <li>Xâm phạm quyền tác giả, nhãn hiệu hoặc quyền sở hữu trí tuệ khác;</li>
+      <li>Lừa đảo, giả mạo người khác, hoặc giả làm thiệp cưới để thu tiền, thu thập thông tin trái phép;</li>
+      <li>Chứa mã độc, đường link lừa đảo, hoặc nhằm phá hoại, quá tải hệ thống;</li>
+      <li>Quảng cáo, spam hoặc sử dụng dịch vụ cho mục đích không liên quan đến thiệp mời.</li>
+    </ul>
+    <p>Bạn cũng không được dùng công cụ tự động để gửi xác nhận tham dự, lời chúc hàng loạt, hoặc tìm cách vượt qua các biện pháp chống spam và bảo mật.</p>
+
+    <h2 id="khach-moi">6. Thông tin khách mời</h2>
+    <p>Khách mời có thể gửi cho bạn tên, số điện thoại, số người tham dự, ghi chú và lời chúc. Bạn là người quyết định mục đích sử dụng các thông tin này và cam kết chỉ dùng chúng để tổ chức đám cưới của mình, không chia sẻ cho bên thứ ba vì mục đích thương mại, và xoá khi không còn cần thiết. Bạn có thể xoá từng phản hồi, từng lời chúc hoặc toàn bộ thiệp bất cứ lúc nào.</p>
+
+    <h2 id="mung-cuoi">7. Hộp mừng cưới</h2>
+    <p>{{SITE_NAME}} không nhận, giữ hay chuyển tiền thay bạn. Phần "Hộp mừng cưới" chỉ hiển thị số tài khoản và mã QR do chính chủ thiệp nhập. Chủ thiệp chịu trách nhiệm về tính chính xác của thông tin này; khách mời nên kiểm tra tên người nhận trước khi chuyển khoản. Chúng tôi không chịu trách nhiệm đối với giao dịch giữa khách mời và chủ thiệp.</p>
+
+    <h2 id="xu-ly">8. Xử lý vi phạm</h2>
+    <p>Khi phát hiện hoặc nhận được phản ánh về nội dung vi phạm, chúng tôi có thể tạm khoá thiệp (khách mời không xem được, chủ thiệp vẫn chỉnh sửa được và thấy lý do), khoá tài khoản, hoặc xoá nội dung trong trường hợp nghiêm trọng hay theo yêu cầu của cơ quan nhà nước có thẩm quyền. Nếu cho rằng quyết định chưa đúng, bạn có thể liên hệ với chúng tôi để được xem xét lại.</p>
+
+    <h2 id="trach-nhiem">9. Giới hạn trách nhiệm</h2>
+    <p>Dịch vụ được cung cấp "nguyên trạng". Trong phạm vi pháp luật cho phép, {{SITE_NAME}} không chịu trách nhiệm cho các thiệt hại gián tiếp phát sinh từ việc sử dụng hoặc không thể sử dụng dịch vụ, bao gồm việc khách mời không mở được thiệp do sự cố mạng, thiết bị hoặc nội dung do người dùng cung cấp. Chúng tôi khuyến nghị bạn tự lưu lại danh sách khách mời quan trọng (chức năng "Tải file Excel").</p>
+
+    <h2 id="cham-dut">10. Chấm dứt sử dụng</h2>
+    <p>Bạn có thể ngừng sử dụng và xoá tài khoản bất cứ lúc nào trong mục <b>Tài khoản</b> ở trang "Thiệp của tôi". Khi xoá tài khoản, mọi thiệp, ảnh, danh sách khách và lời chúc sẽ bị xoá và đường link thiệp ngừng hoạt động. Chúng tôi có thể chấm dứt cung cấp dịch vụ cho tài khoản vi phạm nghiêm trọng hoặc lặp lại các điều khoản này.</p>
+
+    <h2 id="thay-doi">11. Thay đổi điều khoản</h2>
+    <p>Chúng tôi có thể cập nhật Điều khoản này. Ngày cập nhật được ghi ở đầu trang; với thay đổi quan trọng, chúng tôi sẽ thông báo qua email hoặc trên website trước khi áp dụng. Việc bạn tiếp tục sử dụng dịch vụ sau thời điểm áp dụng đồng nghĩa với việc chấp nhận điều khoản mới.</p>
+
+    <h2 id="lien-he">12. Luật áp dụng và liên hệ</h2>
+    <p>Điều khoản này được điều chỉnh bởi pháp luật Việt Nam. Tranh chấp được ưu tiên giải quyết bằng thương lượng; nếu không thành, sẽ được giải quyết tại cơ quan có thẩm quyền theo quy định của pháp luật.</p>
+    <p>Mọi câu hỏi, góp ý hoặc phản ánh vi phạm, vui lòng liên hệ: {{CONTACT_EMAIL}}</p>
+
+    <p class="legal-links" style="margin-top:40px"><a href="/">← Trang chủ</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
+  </main>
+</body>
+</html>

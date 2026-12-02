@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khách mời – Thiệp Hỷ</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/editor.css">
+</head>
+<body>
+  <header class="app-bar">
+    <div class="container">
+      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
+      <div class="user-chip"><a class="btn btn-text btn-sm" href="/dashboard">← Thiệp của tôi</a></div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom:60px">
+    <div class="page-head">
+      <div>
+        <h1 id="title">Khách mời</h1>
+        <p id="subtitle"></p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" id="qrBtn" type="button">Mã QR in thiệp</button>
+        <a class="btn btn-ghost" id="editLink">Chỉnh sửa thiệp</a>
+        <a class="btn btn-primary" id="viewLink" target="_blank" rel="noopener">Mở thiệp</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi card"><span>Phản hồi</span><b id="kResp">0</b></div>
+      <div class="kpi card"><span>Số người sẽ đến</span><b id="kGuests">0</b></div>
+      <div class="kpi card"><span>Nhà trai / Nhà gái</span><b id="kSides">0 / 0</b></div>
+      <div class="kpi card"><span>Lượt xem thiệp</span><b id="kViews">0</b></div>
+    </div>
+
+    <nav class="mg-tabs" role="tablist">
+      <button class="on" data-tab="rsvp">Xác nhận tham dự<span class="count" id="cRsvp">0</span></button>
+      <button data-tab="wishes">Lời chúc<span class="count" id="cWish">0</span></button>
+      <button data-tab="guests">Danh sách khách &amp; link riêng<span class="count" id="cGuests">0</span></button>
+    </nav>
+
+    <section data-pane="rsvp">
+      <div class="toolbar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="input" id="search" placeholder="Tìm theo tên, số điện thoại…">
+          <select class="input" id="filter" style="width:auto">
+            <option value="all">Tất cả</option>
+            <option value="yes">Sẽ đến</option>
+            <option value="no">Không đến</option>
+            <option value="groom">Khách nhà trai</option>
+            <option value="bride">Khách nhà gái</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="exportBtn">Tải file Excel (CSV)</button>
+      </div>
+      <div class="card table-wrap" id="rsvpTable"></div>
+    </section>
+
+    <section data-pane="wishes" hidden>
+      <p class="hint" style="margin:0 0 12px">Lời chúc bị ẩn sẽ không hiện trên thiệp nhưng vẫn được lưu lại cho bạn.</p>
+      <div class="card" id="wishList"></div>
+    </section>
+
+    <section data-pane="guests" hidden>
+      <div class="alert warn" id="legacyBox" hidden style="margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <span>Bạn có <b>0</b> tên khách đã nhập trước đây trên trình duyệt này.</span>
+        <span style="display:flex;gap:8px"><button class="btn btn-text btn-sm" type="button" data-dismiss>Bỏ qua</button><button class="btn btn-primary btn-sm" type="button" data-migrate>Chuyển vào danh sách khách</button></span>
+      </div>
+      <div class="guest-stats" id="guestStats" hidden></div>
+      <div class="toolbar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1 1 480px">
+          <input class="input" id="gSearch" placeholder="Tìm tên, nhóm, SĐT…" type="search" style="width:230px">
+          <select class="input" id="gFilter" style="width:auto">
+            <option value="all">Tất cả</option>
+            <option value="unopened">Chưa mở thiệp</option>
+            <option value="opened">Đã xem, chưa phản hồi</option>
+            <option value="pending">Chưa phản hồi</option>
+            <option value="yes">Sẽ đến</option>
+            <option value="no">Không đến</option>
+            <option value="groom">Khách nhà trai</option>
+            <option value="bride">Khách nhà gái</option>
+          </select>
+          <select class="input" id="gGroup" style="width:auto" hidden></select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" id="gImport" type="button">Nhập từ Excel</button>
+          <button class="btn btn-primary btn-sm" id="gAdd" type="button">+ Thêm khách</button>
+        </div>
+      </div>
+      <div class="card table-wrap" id="guestTable"></div>
+      <div class="guest-foot" id="guestFoot" hidden>
+        <button class="btn btn-ghost btn-sm" id="gCopyLinks" type="button">Sao chép link (danh sách đang lọc)</button>
+        <button class="btn btn-ghost btn-sm" id="gTpl" type="button">Sửa mẫu tin nhắn</button>
+        <button class="btn btn-ghost btn-sm" id="gExport" type="button">Tải danh sách (CSV)</button>
+        <button class="btn btn-text btn-sm" id="gDeleteAll" type="button" style="margin-left:auto">Xoá toàn bộ danh sách</button>
+      </div>
+      <p class="hint" id="draftWarn" hidden style="color:var(--warn)">Thiệp đang là bản nháp – khách chỉ mở được sau khi bạn xuất bản.</p>
+      <p class="hint">Mỗi khách có một link riêng: bìa thiệp hiện tên khách, khi khách mở thiệp hoặc xác nhận tham dự, tình trạng ở đây tự cập nhật. Mẹo: lọc "Chưa phản hồi" để nhắc lại những người chưa trả lời.</p>
+      <datalist id="groupList"></datalist>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/js/qr.js"></script>
+  <script src="/js/sheet.js"></script>
+  <script src="/js/manage.js"></script>
+</body>
+</html>

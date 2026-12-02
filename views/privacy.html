@@ -1,0 +1,112 @@
+<!doctype html>
+<!--
+  BẢN MẪU – chủ website cần sửa cho đúng thực tế: tên và địa chỉ đơn vị chịu trách nhiệm xử lý dữ liệu,
+  nhà cung cấp máy chủ / lưu trữ / email thực tế đang dùng, thời gian giữ bản sao lưu (BACKUP_KEEP),
+  và nên nhờ người có chuyên môn pháp lý rà soát theo quy định hiện hành về bảo vệ dữ liệu cá nhân.
+-->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chính sách bảo mật – {{SITE_NAME}}</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="app-bar">
+    <div class="container">
+      <a class="logo" href="/"><span class="logo-mark">囍</span>{{SITE_NAME}}</a>
+      <div class="user-chip"><a class="btn btn-text btn-sm" href="/dieu-khoan">Điều khoản sử dụng</a></div>
+    </div>
+  </header>
+
+  <main class="legal">
+    <h1>Chính sách bảo mật</h1>
+    <p class="updated">Cập nhật lần cuối: {{UPDATED}}</p>
+
+    <p>Chính sách này giải thích {{SITE_NAME}} thu thập những dữ liệu cá nhân nào, dùng để làm gì, chia sẻ với ai và bạn có những quyền gì. Chúng tôi chỉ thu thập những gì cần thiết để vận hành dịch vụ thiệp cưới online và tuân thủ quy định của pháp luật Việt Nam về bảo vệ dữ liệu cá nhân.</p>
+
+    <nav class="toc" aria-label="Mục lục">
+      <b>Nội dung</b>
+      <ol>
+        <li><a href="#thu-thap">Dữ liệu chúng tôi thu thập</a></li>
+        <li><a href="#muc-dich">Mục đích sử dụng</a></li>
+        <li><a href="#cong-khai">Ai xem được thông tin</a></li>
+        <li><a href="#cookie">Cookie</a></li>
+        <li><a href="#chia-se">Chia sẻ với bên thứ ba</a></li>
+        <li><a href="#luu-tru">Thời gian lưu trữ</a></li>
+        <li><a href="#bao-mat">Biện pháp bảo vệ</a></li>
+        <li><a href="#quyen">Quyền của bạn</a></li>
+        <li><a href="#khach">Dành cho khách mời</a></li>
+        <li><a href="#lien-he">Thay đổi và liên hệ</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="thu-thap">1. Dữ liệu chúng tôi thu thập</h2>
+    <p><b>Khi bạn tạo tài khoản (chủ thiệp):</b> họ tên, email và mật khẩu (được mã hoá một chiều, chúng tôi không đọc được mật khẩu gốc), thời điểm bạn đồng ý với điều khoản.</p>
+    <p><b>Nội dung thiệp do bạn nhập:</b> tên cô dâu, chú rể và người thân; ngày giờ, địa điểm tổ chức; câu chuyện tình yêu; ảnh và nhạc bạn tải lên; số tài khoản ngân hàng và mã QR nếu bạn bật "Hộp mừng cưới".</p>
+    <p><b>Thông tin khách mời gửi qua thiệp:</b> tên, số điện thoại (không bắt buộc), có tham dự hay không, số người đi cùng, khách nhà trai hay nhà gái, ghi chú và lời chúc.</p>
+    <p><b>Dữ liệu kỹ thuật:</b> cookie phiên đăng nhập; địa chỉ IP được dùng tạm thời trong bộ nhớ để giới hạn tần suất gửi biểu mẫu và chống spam (không lưu vào cơ sở dữ liệu); số lượt xem thiệp (chỉ là con số đếm, không gắn với người xem).</p>
+
+    <h2 id="muc-dich">2. Mục đích sử dụng</h2>
+    <ul>
+      <li>Tạo, lưu và hiển thị thiệp cưới của bạn; chuyển phản hồi và lời chúc của khách mời đến bạn;</li>
+      <li>Đăng nhập, khôi phục mật khẩu qua email và các thông báo cần thiết về tài khoản;</li>
+      <li>Chống spam, gian lận và bảo vệ an toàn hệ thống;</li>
+      <li>Xử lý phản ánh vi phạm và thực hiện nghĩa vụ theo yêu cầu của cơ quan nhà nước có thẩm quyền.</li>
+    </ul>
+    <p>Chúng tôi <b>không bán</b> dữ liệu cá nhân, không dùng dữ liệu để quảng cáo và không gửi thư quảng cáo khi bạn chưa đồng ý.</p>
+
+    <h2 id="cong-khai">3. Ai xem được thông tin</h2>
+    <ul>
+      <li><b>Thiệp đã xuất bản:</b> bất kỳ ai có đường link đều xem được nội dung thiệp. Thiệp ở trạng thái bản nháp chỉ chủ thiệp xem được.</li>
+      <li><b>Lời chúc:</b> hiển thị công khai trên thiệp (trừ khi chủ thiệp bật chế độ duyệt hoặc ẩn lời chúc).</li>
+      <li><b>Xác nhận tham dự (tên, số điện thoại, ghi chú…):</b> chỉ chủ thiệp xem được.</li>
+      <li><b>Quản trị viên {{SITE_NAME}}:</b> có thể truy cập dữ liệu khi cần để vận hành, hỗ trợ bạn hoặc xử lý vi phạm.</li>
+    </ul>
+
+    <h2 id="cookie">4. Cookie</h2>
+    <p>Chúng tôi chỉ dùng một cookie bắt buộc tên <code>sid</code> để giữ trạng thái đăng nhập của chủ thiệp (hết hạn sau 30 ngày hoặc khi bạn đăng xuất). Khách mời xem thiệp không cần cookie này. Chúng tôi không dùng cookie quảng cáo hay công cụ theo dõi của bên thứ ba. Khi tính năng xác minh chống spam (Cloudflare Turnstile) được bật, Cloudflare có thể xử lý một số thông tin kỹ thuật về trình duyệt để phân biệt người thật và bot.</p>
+
+    <h2 id="chia-se">5. Chia sẻ với bên thứ ba</h2>
+    <p>Chúng tôi chỉ chia sẻ dữ liệu với các nhà cung cấp hạ tầng cần thiết để vận hành dịch vụ, và họ chỉ được xử lý dữ liệu theo chỉ dẫn của chúng tôi:</p>
+    <ul>
+      <li>Nhà cung cấp máy chủ và dịch vụ lưu trữ đám mây (lưu cơ sở dữ liệu, ảnh, nhạc và bản sao lưu);</li>
+      <li>Nhà cung cấp dịch vụ gửi email (gửi email đặt lại mật khẩu);</li>
+      <li>Cloudflare (xác minh chống spam, nếu được bật).</li>
+    </ul>
+    <p>Một số nhà cung cấp có thể đặt máy chủ ở ngoài Việt Nam; khi đó việc chuyển dữ liệu được thực hiện theo quy định của pháp luật. Ngoài ra, chúng tôi chỉ cung cấp dữ liệu khi có yêu cầu hợp pháp của cơ quan nhà nước có thẩm quyền.</p>
+
+    <h2 id="luu-tru">6. Thời gian lưu trữ</h2>
+    <ul>
+      <li>Dữ liệu tài khoản và thiệp được lưu cho đến khi bạn xoá thiệp hoặc xoá tài khoản.</li>
+      <li>Khi bạn xoá, dữ liệu bị xoá ngay khỏi hệ thống đang chạy, ảnh và nhạc đã tải lên cũng bị xoá. Bản sao lưu tự động có thể còn chứa dữ liệu này tối đa khoảng 14 ngày trước khi bị ghi đè; bản sao lưu chỉ dùng để khôi phục khi có sự cố.</li>
+      <li>Liên kết đặt lại mật khẩu hết hạn sau 60 phút và chỉ dùng được một lần.</li>
+    </ul>
+
+    <h2 id="bao-mat">7. Biện pháp bảo vệ</h2>
+    <p>Mật khẩu được mã hoá một chiều kèm muối ngẫu nhiên; phiên đăng nhập dùng mã ngẫu nhiên lưu dạng băm; kết nối được mã hoá HTTPS khi website chạy chính thức; dữ liệu được sao lưu định kỳ; quyền truy cập trang quản trị bị giới hạn. Không có hệ thống nào an toàn tuyệt đối – nếu xảy ra sự cố ảnh hưởng tới dữ liệu của bạn, chúng tôi sẽ thông báo và xử lý theo quy định.</p>
+
+    <h2 id="quyen">8. Quyền của bạn</h2>
+    <p>Bạn có quyền được biết về việc xử lý dữ liệu, truy cập, chỉnh sửa, yêu cầu xoá, hạn chế xử lý, rút lại sự đồng ý, phản đối xử lý và khiếu nại theo quy định của pháp luật. Phần lớn các quyền này bạn có thể tự thực hiện ngay trên website:</p>
+    <ul>
+      <li>Sửa nội dung thiệp trong trình chỉnh sửa; xoá từng phản hồi, lời chúc hoặc cả thiệp;</li>
+      <li>Đổi mật khẩu hoặc xoá vĩnh viễn tài khoản trong mục <b>Tài khoản</b> ở trang "Thiệp của tôi";</li>
+      <li>Tải danh sách khách mời về máy (file Excel/CSV).</li>
+    </ul>
+    <p>Với các yêu cầu khác, hãy liên hệ chúng tôi. Chúng tôi sẽ phản hồi trong thời hạn pháp luật quy định.</p>
+
+    <h2 id="khach">9. Dành cho khách mời</h2>
+    <p>Thông tin bạn gửi qua thiệp (xác nhận tham dự, lời chúc) được chuyển tới cô dâu chú rể – những người đã tạo thiệp và quyết định cách sử dụng thông tin đó cho đám cưới của họ. Nếu muốn sửa hoặc xoá thông tin đã gửi, bạn có thể liên hệ trực tiếp chủ thiệp, hoặc liên hệ chúng tôi kèm đường link thiệp để được hỗ trợ.</p>
+    <p>Dịch vụ không dành cho trẻ em dưới 16 tuổi tự đăng ký tài khoản.</p>
+
+    <h2 id="lien-he">10. Thay đổi và liên hệ</h2>
+    <p>Khi chính sách thay đổi, ngày cập nhật ở đầu trang sẽ được điều chỉnh; với thay đổi quan trọng chúng tôi sẽ thông báo trước. Mọi câu hỏi hoặc yêu cầu về dữ liệu cá nhân, vui lòng liên hệ: {{CONTACT_EMAIL}}</p>
+
+    <p class="legal-links" style="margin-top:40px"><a href="/">← Trang chủ</a> · <a href="/dieu-khoan">Điều khoản sử dụng</a></p>
+  </main>
+</body>
+</html>

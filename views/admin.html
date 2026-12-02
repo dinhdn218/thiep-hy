@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Quản trị – Thiệp Hỷ</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/editor.css">
+  <style>
+    .admin-tag { padding: 3px 10px; border-radius: 999px; background: #2b2024; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+    .sys { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .sys-item { display: flex; gap: 12px; padding: 16px 18px; }
+    .sys-item .dot { flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--ok); }
+    .sys-item.off .dot { background: var(--warn); }
+    .sys-item b { display: block; font-size: 14.5px; }
+    .sys-item span { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .sec-title { margin: 30px 0 12px; font-size: 17px; }
+    .tbl td.acts { white-space: nowrap; text-align: right; }
+    .tbl td.acts .btn + .btn { margin-left: 4px; }
+    .tbl .cell-sub { display: block; color: var(--muted); font-size: 12.5px; }
+    .tbl tr.dim td:not(.acts) { opacity: .55; }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.info { background: #eaf1fb; color: #2c5f9e; }
+    .more { display: flex; justify-content: center; padding: 14px; }
+    .kpis.k6 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 760px) { .kpis.k6 { grid-template-columns: repeat(2, 1fr); } }
+    .kpi small { display: block; color: var(--muted); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="container">
+      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
+      <span class="admin-tag">QUẢN TRỊ</span>
+      <div class="user-chip">
+        <span id="userName"></span>
+        <a class="btn btn-text btn-sm" href="/dashboard">Thiệp của tôi</a>
+        <button class="btn btn-text btn-sm" id="logout">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom:60px">
+    <div class="page-head">
+      <div>
+        <h1>Quản trị website</h1>
+        <p>Theo dõi hoạt động, quản lý người dùng, kiểm duyệt thiệp và sao lưu dữ liệu.</p>
+      </div>
+    </div>
+
+    <nav class="mg-tabs" role="tablist">
+      <button class="on" data-tab="overview">Tổng quan</button>
+      <button data-tab="users">Người dùng<span class="count" id="cUsers">0</span></button>
+      <button data-tab="invitations">Thiệp cưới<span class="count" id="cInv">0</span></button>
+      <button data-tab="backups">Sao lưu</button>
+    </nav>
+
+    <section data-pane="overview">
+      <div class="kpis k6" id="kpis"></div>
+      <h3 class="sec-title">Cấu hình hệ thống</h3>
+      <div class="sys" id="sys"></div>
+    </section>
+
+    <section data-pane="users" hidden>
+      <div class="toolbar">
+        <input class="input" id="userSearch" placeholder="Tìm theo email hoặc tên…" type="search">
+      </div>
+      <div class="card table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Người dùng</th><th>Vai trò</th><th>Thiệp</th><th>Dung lượng</th><th>Ngày đăng ký</th><th></th></tr></thead>
+          <tbody id="userRows"></tbody>
+        </table>
+        <div class="more" id="userMore" hidden><button class="btn btn-ghost btn-sm">Xem thêm</button></div>
+      </div>
+    </section>
+
+    <section data-pane="invitations" hidden>
+      <div class="toolbar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="input" id="invSearch" placeholder="Tìm theo tên cô dâu chú rể, link, email…" type="search" style="width:280px">
+          <select class="input" id="invStatus" style="width:auto">
+            <option value="all">Tất cả</option>
+            <option value="published">Đang xuất bản</option>
+            <option value="draft">Bản nháp</option>
+            <option value="blocked">Bị khoá</option>
+          </select>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Thiệp</th><th>Chủ thiệp</th><th>Trạng thái</th><th>Xem / RSVP / Lời chúc</th><th>Cập nhật</th><th></th></tr></thead>
+          <tbody id="invRows"></tbody>
+        </table>
+        <div class="more" id="invMore" hidden><button class="btn btn-ghost btn-sm">Xem thêm</button></div>
+      </div>
+    </section>
+
+    <section data-pane="backups" hidden>
+      <div class="toolbar">
+        <p style="margin:0;color:var(--muted)" id="backupInfo"></p>
+        <button class="btn btn-primary btn-sm" id="backupNow">Sao lưu ngay</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Tệp sao lưu</th><th>Dung lượng</th><th>Thời gian</th></tr></thead>
+          <tbody id="backupRows"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:14px">Bản sao lưu nằm trong thư mục <code>data/backups</code> trên máy chủ. Để khôi phục: dừng server, xoá <code>data/app.db-wal</code> và <code>data/app.db-shm</code> (nếu có), thay tệp <code>data/app.db</code> bằng bản sao lưu (đổi tên thành <code>app.db</code>) rồi khởi động lại.</p>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

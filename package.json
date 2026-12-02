@@ -1,0 +1,27 @@
+{
+  "name": "thiep-cuoi-online",
+  "version": "1.0.0",
+  "description": "Website cho phép khách hàng tự tạo thiệp cưới online",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "seed": "node --env-file-if-exists=.env seed.js",
+    "make-admin": "node --env-file-if-exists=.env scripts/make-admin.js",
+    "migrate-uploads": "node --env-file-if-exists=.env scripts/migrate-uploads.js",
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "express": "^5.1.0",
+    "nodemailer": "^10.6.2",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0"
+  }
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Đặt lại mật khẩu – Thiệp Hỷ</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="auth-main" style="min-height:100vh">
+    <div class="auth-box">
+      <a class="logo" href="/" style="margin-bottom:28px"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
+      <h1>Đặt mật khẩu mới</h1>
+      <p style="color:var(--muted);margin-top:-6px">Sau khi đổi, bạn sẽ được đăng xuất khỏi các thiết bị khác.</p>
+      <form id="form" novalidate>
+        <label class="field"><span>Mật khẩu mới</span><input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Ít nhất 8 ký tự"></label>
+        <label class="field"><span>Nhập lại mật khẩu mới</span><input name="confirm" type="password" autocomplete="new-password" minlength="8"></label>
+        <p class="form-error" id="err" role="alert"></p>
+        <button class="btn btn-primary btn-lg" style="width:100%" id="submit">Lưu mật khẩu mới</button>
+      </form>
+      <p style="text-align:center;margin-top:22px;font-size:14px"><a href="/login?forgot=1">Yêu cầu link mới</a> · <a href="/login">Đăng nhập</a></p>
+    </div>
+  </main>
+  <script src="/js/common.js"></script>
+  <script>
+    (function () {
+      const token = new URLSearchParams(location.search).get('token') || '';
+      // xoá mã khỏi thanh địa chỉ để không bị lộ khi chia sẻ màn hình hoặc lưu lịch sử
+      history.replaceState(null, '', '/reset-password');
+      const form = document.getElementById('form');
+      const err = document.getElementById('err');
+      const submit = document.getElementById('submit');
+      if (!token) {
+        err.textContent = 'Link không hợp lệ. Vui lòng mở đúng link trong email hoặc yêu cầu link mới.';
+        submit.disabled = true;
+      }
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.textContent = '';
+        const password = form.elements.password.value;
+        if (password.length < 8) { err.textContent = 'Mật khẩu cần ít nhất 8 ký tự.'; return; }
+        if (password !== form.elements.confirm.value) { err.textContent = 'Hai mật khẩu không khớp.'; return; }
+        submit.disabled = true;
+        try {
+          await App.api('/api/auth/reset', { method: 'POST', body: { token, password } });
+          App.toast('Đã đổi mật khẩu thành công', 'ok');
+          setTimeout(() => { location.href = '/dashboard'; }, 800);
+        } catch (ex) {
+          err.textContent = ex.message;
+          submit.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

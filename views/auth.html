@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập – Thiệp Hỷ</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <aside class="auth-side">
+      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
+      <div>
+        <blockquote>"Tấm thiệp là lời mời đầu tiên cho câu chuyện trăm năm của hai bạn."</blockquote>
+        <p>Tạo thiệp, gửi link, nhận lời chúc – tất cả ở một nơi.</p>
+      </div>
+      <p style="font-size:13px">© Thiệp Hỷ · <a href="/dieu-khoan" style="color:#fff">Điều khoản</a> · <a href="/chinh-sach-bao-mat" style="color:#fff">Bảo mật</a></p>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-box">
+        <h1 id="title">Chào mừng trở lại</h1>
+        <p style="color:var(--muted);margin-top:-6px" id="subtitle">Đăng nhập để tiếp tục chỉnh sửa thiệp của bạn.</p>
+        <div class="tabs" role="tablist" id="tabs">
+          <button type="button" class="on" data-tab="login" role="tab">Đăng nhập</button>
+          <button type="button" data-tab="register" role="tab">Tạo tài khoản</button>
+        </div>
+        <div id="googleBox" hidden>
+          <a class="btn btn-lg btn-google" id="googleBtn" href="/auth/google">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            Tiếp tục với Google
+          </a>
+          <p class="google-note">Khi tiếp tục với Google, bạn đồng ý với <a href="/dieu-khoan" target="_blank">Điều khoản sử dụng</a> và <a href="/chinh-sach-bao-mat" target="_blank">Chính sách bảo mật</a>.</p>
+          <div class="or-line"><span>hoặc dùng email</span></div>
+        </div>
+        <form id="authForm" novalidate>
+          <label class="field" data-only="register" hidden><span>Họ tên</span><input name="name" autocomplete="name" maxlength="80" placeholder="Nguyễn Văn A"></label>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="ban@email.com"></label>
+          <label class="field" data-only="login register"><span>Mật khẩu</span><input name="password" type="password" autocomplete="current-password" minlength="8" placeholder="Ít nhất 8 ký tự"></label>
+          <p data-only="login" style="margin:-6px 0 12px;text-align:right;font-size:13.5px"><a href="#" id="forgotLink">Quên mật khẩu?</a></p>
+          <label class="check" data-only="register" hidden>
+            <input type="checkbox" name="acceptTerms">
+            <span>Tôi đồng ý với <a href="/dieu-khoan" target="_blank">Điều khoản sử dụng</a> và <a href="/chinh-sach-bao-mat" target="_blank">Chính sách bảo mật</a></span>
+          </label>
+          <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="captcha-box" data-only="register forgot" hidden id="captchaBox"></div>
+          <p class="form-error" id="err" role="alert"></p>
+          <p class="form-ok" id="ok" role="status" hidden></p>
+          <button class="btn btn-primary btn-lg" style="width:100%" id="submit">Đăng nhập</button>
+          <p data-only="forgot" hidden style="text-align:center;margin:16px 0 0;font-size:14px"><a href="#" data-back>← Quay lại đăng nhập</a></p>
+        </form>
+        <p style="text-align:center;margin-top:22px;font-size:14px"><a href="/">← Về trang chủ</a></p>
+      </div>
+    </main>
+  </div>
+  <script src="/js/common.js"></script>
+  <script src="/js/captcha.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('authForm');
+      const err = document.getElementById('err');
+      const ok = document.getElementById('ok');
+      const submit = document.getElementById('submit');
+      const params = new URLSearchParams(location.search);
+      const rawNext = params.get('next') || '/dashboard';
+      // chỉ cho phép chuyển hướng nội bộ
+      const next = /^\/(?!\/)/.test(rawNext) && !rawNext.includes('\\') ? rawNext : '/dashboard';
+      const field = (n) => form.elements.namedItem(n);
+      let mode = 'login';
+      let config = {};
+      let captcha = null;
+
+      const TEXT = {
+        login: ['Chào mừng trở lại', 'Đăng nhập để tiếp tục chỉnh sửa thiệp của bạn.', 'Đăng nhập'],
+        register: ['Tạo tài khoản miễn phí', 'Chỉ mất 30 giây để bắt đầu tạo thiệp cưới.', 'Tạo tài khoản'],
+        forgot: ['Quên mật khẩu', 'Nhập email đã đăng ký, chúng tôi sẽ gửi link để bạn đặt mật khẩu mới.', 'Gửi link đặt lại mật khẩu'],
+      };
+
+      async function ensureCaptcha() {
+        if (captcha || !config.captchaSiteKey) return;
+        captcha = await Captcha.mount(document.getElementById('captchaBox'), config.captchaSiteKey);
+      }
+
+      function setMode(m) {
+        mode = m;
+        document.getElementById('tabs').hidden = m === 'forgot';
+        document.getElementById('googleBox').hidden = !config.googleLogin || m === 'forgot';
+        document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === m));
+        document.querySelectorAll('[data-only]').forEach((el) => { el.hidden = !el.dataset.only.split(' ').includes(m); });
+        const [t, s, b] = TEXT[m];
+        document.getElementById('title').textContent = t;
+        document.getElementById('subtitle').textContent = s;
+        submit.textContent = b;
+        submit.disabled = false;
+        field('password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+        err.textContent = '';
+        ok.hidden = true;
+        if (m !== 'login') ensureCaptcha();
+      }
+      document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.tab)));
+      document.getElementById('forgotLink').addEventListener('click', (e) => { e.preventDefault(); setMode('forgot'); });
+      document.querySelector('[data-back]').addEventListener('click', (e) => { e.preventDefault(); setMode('login'); });
+
+      App.api('/api/config').then((c) => {
+        config = c;
+        document.getElementById('googleBox').hidden = !config.googleLogin || mode === 'forgot';
+        if (mode !== 'login') ensureCaptcha();
+      }).catch(() => {});
+      document.getElementById('googleBtn').href = `/auth/google?next=${encodeURIComponent(next)}`;
+
+      // lỗi khi quay về từ trang đăng nhập Google
+      const ERRORS = {
+        google_off: 'Đăng nhập bằng Google chưa được bật trên website này.',
+        google_cancelled: 'Bạn đã huỷ đăng nhập bằng Google.',
+        google_state: 'Phiên đăng nhập Google đã hết hạn, vui lòng bấm lại "Tiếp tục với Google".',
+        google_failed: 'Không đăng nhập được bằng Google, vui lòng thử lại sau ít phút.',
+        google_unverified: 'Email Google của bạn chưa được xác minh nên không dùng để đăng nhập được.',
+        google_conflict: 'Email này đã liên kết với một tài khoản Google khác. Hãy đăng nhập bằng mật khẩu hoặc tài khoản Google đó.',
+        disabled: 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ bộ phận hỗ trợ.',
+      };
+      const showError = () => { if (params.get('error')) err.textContent = ERRORS[params.get('error')] || ERRORS.google_failed; };
+      if (params.has('new') || rawNext.includes('new=')) setMode('register');
+      if (params.has('forgot')) setMode('forgot');
+      showError();
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.textContent = '';
+        ok.hidden = true;
+        const body = { email: field('email').value.trim(), website: field('website').value };
+        if (!body.email) { err.textContent = 'Vui lòng nhập email.'; return; }
+        if (mode !== 'forgot') {
+          body.password = field('password').value;
+          if (!body.password) { err.textContent = 'Vui lòng nhập mật khẩu.'; return; }
+        }
+        if (mode === 'register') {
+          body.name = field('name').value.trim();
+          body.acceptTerms = field('acceptTerms').checked;
+          if (!body.name) { err.textContent = 'Vui lòng nhập họ tên.'; return; }
+          if (!body.acceptTerms) { err.textContent = 'Bạn cần đồng ý với Điều khoản sử dụng và Chính sách bảo mật.'; return; }
+        }
+        if (mode !== 'login' && captcha?.enabled) {
+          body.captchaToken = captcha.token();
+          if (!body.captchaToken) { err.textContent = Captcha.NOT_READY; return; }
+        }
+        submit.disabled = true;
+        try {
+          await App.api(`/api/auth/${mode}`, { method: 'POST', body });
+          if (mode === 'forgot') {
+            ok.hidden = false;
+            ok.textContent = 'Nếu email này đã đăng ký, bạn sẽ nhận được link đặt lại mật khẩu trong vài phút (hiệu lực 60 phút). Nhớ kiểm tra cả hộp thư Spam.'
+              + (config.devMail ? ' [Đang chạy thử: email chưa gửi thật mà được in ra cửa sổ terminal của server.]' : '');
+            submit.disabled = false;
+            captcha?.reset();
+            return;
+          }
+          location.href = next;
+        } catch (ex) {
+          err.textContent = ex.message;
+          submit.disabled = false;
+          captcha?.reset();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

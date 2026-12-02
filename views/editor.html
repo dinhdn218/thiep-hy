@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chỉnh sửa thiệp – Thiệp Hỷ</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/editor.css">
+</head>
+<body class="editor">
+<div class="ed">
+  <header class="ed-bar">
+    <a class="btn btn-text btn-sm" href="/dashboard" title="Về danh sách thiệp">←<span class="hide-sm">&nbsp;Thiệp của tôi</span></a>
+    <div class="ed-title">
+      <b id="edTitle">Đang tải…</b>
+      <span class="save-state" id="saveState">Đã lưu</span>
+    </div>
+    <div class="ed-bar-actions">
+      <div class="view-toggle" role="tablist">
+        <button type="button" class="on" data-view="form">Sửa</button>
+        <button type="button" data-view="preview">Xem</button>
+      </div>
+      <a class="btn btn-ghost btn-sm hide-sm" id="viewLink" target="_blank" rel="noopener">Mở thiệp</a>
+      <button class="btn btn-primary btn-sm" id="publishBtn" disabled>Xuất bản</button>
+    </div>
+  </header>
+
+  <div class="ed-body">
+    <form class="ed-form" id="form" autocomplete="off" onsubmit="return false">
+      <div class="alert danger" id="blockedBanner" role="alert" hidden style="margin-bottom:14px"></div>
+
+      <details class="sec" open data-scroll=".hero">
+        <summary><span class="num">1</span><div>Mẫu thiệp<small>Phong cách, thứ tự tên, hiệu ứng</small></div></summary>
+        <div class="sec-body">
+          <div class="tpl-pick" id="tplPick"></div>
+          <label class="field"><span>Thứ tự tên trên thiệp</span>
+            <select data-k="order">
+              <option value="groom">Chú rể trước (thiệp nhà trai)</option>
+              <option value="bride">Cô dâu trước (thiệp nhà gái)</option>
+            </select>
+          </label>
+          <label class="switch"><div><b>Hiệu ứng cánh hoa rơi</b><small>Tạo cảm giác lãng mạn khi khách xem thiệp</small></div><input type="checkbox" data-k="effects"></label>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".hero">
+        <summary><span class="num">2</span><div>Cô dâu & chú rể<small>Tên hiển thị và họ tên đầy đủ</small></div></summary>
+        <div class="sec-body">
+          <p class="sub">Chú rể</p>
+          <div class="row">
+            <label class="field"><span>Tên gọi *</span><input data-k="groom.name" maxlength="40" placeholder="Hoàng Nam"></label>
+            <label class="field"><span>Họ tên đầy đủ</span><input data-k="groom.fullName" maxlength="60" placeholder="Nguyễn Hoàng Nam"></label>
+          </div>
+          <p class="sub">Cô dâu</p>
+          <div class="row">
+            <label class="field"><span>Tên gọi *</span><input data-k="bride.name" maxlength="40" placeholder="Minh Anh"></label>
+            <label class="field"><span>Họ tên đầy đủ</span><input data-k="bride.fullName" maxlength="60" placeholder="Lê Minh Anh"></label>
+          </div>
+          <small class="hint">Tên gọi hiện lớn ở bìa thiệp; họ tên đầy đủ hiện ở phần lời mời.</small>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".families">
+        <summary><span class="num">3</span><div>Gia đình hai bên<small>Bố mẹ và địa chỉ nhà trai, nhà gái</small></div></summary>
+        <div class="sec-body">
+          <p class="sub">Nhà trai</p>
+          <div class="row">
+            <label class="field"><span>Ông (bố chú rể)</span><input data-k="groom.father" maxlength="60"></label>
+            <label class="field"><span>Bà (mẹ chú rể)</span><input data-k="groom.mother" maxlength="60"></label>
+          </div>
+          <label class="field"><span>Địa chỉ nhà trai</span><input data-k="groom.address" maxlength="120"></label>
+          <p class="sub">Nhà gái</p>
+          <div class="row">
+            <label class="field"><span>Ông (bố cô dâu)</span><input data-k="bride.father" maxlength="60"></label>
+            <label class="field"><span>Bà (mẹ cô dâu)</span><input data-k="bride.mother" maxlength="60"></label>
+          </div>
+          <label class="field"><span>Địa chỉ nhà gái</span><input data-k="bride.address" maxlength="120"></label>
+          <small class="hint">Để trống nếu không muốn hiển thị.</small>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".invite">
+        <summary><span class="num">4</span><div>Ngày cưới & lời mời<small>Ngày chính, câu báo hỷ, lời mời</small></div></summary>
+        <div class="sec-body">
+          <label class="field"><span>Ngày giờ cưới chính *</span><input type="datetime-local" data-k="weddingDate"><small>Dùng cho bìa thiệp, lịch tháng và đồng hồ đếm ngược. Ngày âm lịch được tính tự động.</small></label>
+          <label class="field"><span>Câu báo hỷ</span><input data-k="greeting" maxlength="120"></label>
+          <label class="field"><span>Lời mời</span><textarea data-k="inviteText" rows="3" maxlength="600"></textarea></label>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".hero">
+        <summary><span class="num">5</span><div>Ảnh cưới<small>Ảnh bìa và album ảnh</small></div></summary>
+        <div class="sec-body">
+          <div class="img-field" data-img="coverPhoto">
+            <div class="img-thumb"></div>
+            <div><span class="label">Ảnh bìa</span><div class="btns"><button type="button" class="btn btn-ghost btn-sm" data-upload>Tải ảnh lên</button><button type="button" class="btn btn-text btn-sm" data-clear>Xoá</button></div><small class="hint">Nên dùng ảnh dọc. Không có ảnh, thiệp sẽ hiện chữ lồng tên.</small></div>
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+          <p class="sub">Album ảnh <span id="galCount" style="color:var(--muted);letter-spacing:0;text-transform:none;font-weight:400"></span></p>
+          <div class="gal-grid" id="galGrid"></div>
+          <button type="button" class="add-btn" id="galAdd">+ Thêm ảnh vào album</button>
+          <input type="file" id="galInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".events">
+        <summary><span class="num">6</span><div>Sự kiện<small>Lễ vu quy, lễ thành hôn, tiệc cưới…</small></div></summary>
+        <div class="sec-body">
+          <div id="eventsList"></div>
+          <button type="button" class="add-btn" data-add="events">+ Thêm sự kiện</button>
+          <datalist id="evTitles">
+            <option value="Lễ Vu Quy"><option value="Lễ Thành Hôn"><option value="Tiệc Cưới"><option value="Lễ Ăn Hỏi"><option value="Lễ Báo Hỷ"><option value="Tiệc Báo Hỷ">
+          </datalist>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".story">
+        <summary><span class="num">7</span><div>Chuyện tình yêu<small>Những cột mốc đáng nhớ của hai bạn</small></div></summary>
+        <div class="sec-body">
+          <div id="storyList"></div>
+          <button type="button" class="add-btn" data-add="story">+ Thêm cột mốc</button>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".rsvp">
+        <summary><span class="num">8</span><div>Xác nhận tham dự & lời chúc<small>RSVP và sổ lưu bút</small></div></summary>
+        <div class="sec-body">
+          <label class="switch"><div><b>Nhận xác nhận tham dự</b><small>Khách báo có đến hay không, số người</small></div><input type="checkbox" data-k="rsvpEnabled"></label>
+          <label class="field"><span>Hạn phản hồi</span><input type="date" data-k="rsvpDeadline"></label>
+          <label class="switch"><div><b>Sổ lưu bút</b><small>Khách gửi lời chúc hiển thị trên thiệp</small></div><input type="checkbox" data-k="wishesEnabled"></label>
+          <label class="switch"><div><b>Duyệt lời chúc trước khi hiển thị</b><small>Lời chúc mới sẽ ẩn cho đến khi bạn bấm "Hiện" ở trang Khách mời</small></div><input type="checkbox" data-k="wishesModeration"></label>
+          <p class="sub-label">Báo cho bạn qua email <small data-notify-email></small></p>
+          <label class="switch"><div><b>Khi có khách xác nhận tham dự</b><small>Tên khách, có đến không, số người, lời nhắn</small></div><input type="checkbox" data-k="notifyRsvp"></label>
+          <label class="switch"><div><b>Khi có lời chúc mới</b><small>Kèm nút duyệt nhanh nếu đang bật duyệt lời chúc</small></div><input type="checkbox" data-k="notifyWishes"></label>
+          <p class="hint" data-notify-hint hidden></p>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".gifts">
+        <summary><span class="num">9</span><div>Hộp mừng cưới<small>Mã QR & số tài khoản</small></div></summary>
+        <div class="sec-body">
+          <label class="switch"><div><b>Hiển thị hộp mừng cưới</b></div><input type="checkbox" data-k="gifts.enabled"></label>
+          <label class="field"><span>Lời nhắn</span><textarea data-k="gifts.note" rows="2" maxlength="300"></textarea></label>
+          <p class="hint" style="margin:-4px 0 14px">Chọn ngân hàng và nhập số tài khoản, mã QR chuyển khoản (chuẩn VietQR – quét được bằng app mọi ngân hàng) sẽ tự hiện trên thiệp. Chỉ cần tải ảnh QR riêng nếu bạn muốn dùng mã khác.</p>
+          <p class="sub">Chú rể</p>
+          <div class="row">
+            <label class="field"><span>Ngân hàng</span><select data-k="gifts.groom.bin" data-bank-select></select></label>
+            <label class="field"><span>Số tài khoản</span><input data-k="gifts.groom.number" maxlength="40" inputmode="numeric"></label>
+          </div>
+          <small class="hint" data-bank-hint="groom" hidden style="margin:-8px 0 12px"></small>
+          <label class="field"><span>Chủ tài khoản</span><input data-k="gifts.groom.holder" maxlength="60" placeholder="NGUYEN VAN A"></label>
+          <div class="img-field" data-img="gifts.groom.qr">
+            <div class="img-thumb"></div>
+            <div><span class="label">Ảnh QR riêng của chú rể <small style="font-weight:400;color:var(--muted)">(không bắt buộc)</small></span><div class="btns"><button type="button" class="btn btn-ghost btn-sm" data-upload>Tải QR lên</button><button type="button" class="btn btn-text btn-sm" data-clear>Xoá</button></div></div>
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+          <p class="sub">Cô dâu</p>
+          <div class="row">
+            <label class="field"><span>Ngân hàng</span><select data-k="gifts.bride.bin" data-bank-select></select></label>
+            <label class="field"><span>Số tài khoản</span><input data-k="gifts.bride.number" maxlength="40" inputmode="numeric"></label>
+          </div>
+          <small class="hint" data-bank-hint="bride" hidden style="margin:-8px 0 12px"></small>
+          <label class="field"><span>Chủ tài khoản</span><input data-k="gifts.bride.holder" maxlength="60" placeholder="NGUYEN VAN A"></label>
+          <div class="img-field" data-img="gifts.bride.qr">
+            <div class="img-thumb"></div>
+            <div><span class="label">Ảnh QR riêng của cô dâu <small style="font-weight:400;color:var(--muted)">(không bắt buộc)</small></span><div class="btns"><button type="button" class="btn btn-ghost btn-sm" data-upload>Tải QR lên</button><button type="button" class="btn btn-text btn-sm" data-clear>Xoá</button></div></div>
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" data-scroll=".thanks">
+        <summary><span class="num">10</span><div>Nhạc nền & lời cảm ơn</div></summary>
+        <div class="sec-body">
+          <label class="field"><span>Nhạc nền (MP3, M4A – tối đa 15MB)</span>
+            <div class="share-box"><input data-k="music.url" placeholder="Tải lên hoặc dán link https://…mp3"><button type="button" class="btn btn-ghost btn-sm" id="musicUpload">Tải lên</button></div>
+            <small>Nhạc tự phát khi khách bấm "Mở thiệp". Hãy dùng bản nhạc bạn có quyền sử dụng.</small>
+          </label>
+          <input type="file" id="musicInput" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,.mp3,.m4a,.ogg" hidden>
+          <label class="field"><span>Lời cảm ơn cuối thiệp</span><textarea data-k="thankYou" rows="3" maxlength="400"></textarea></label>
+        </div>
+      </details>
+
+      <details class="sec" id="publishSec">
+        <summary><span class="num">11</span><div>Đường link & xuất bản<small>Địa chỉ thiệp gửi cho khách</small></div></summary>
+        <div class="sec-body">
+          <label class="field"><span>Đường link thiệp</span>
+            <div class="slug-box"><span id="slugPrefix"></span><input id="slug" maxlength="60" spellcheck="false"></div>
+            <small id="slugMsg">Chỉ dùng chữ thường không dấu, số và dấu gạch ngang.</small>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="saveSlug">Lưu đường link</button>
+          <div class="publish-card">
+            <div><b id="pubState"></b><div class="hint" id="pubHint"></div></div>
+            <button type="button" class="btn btn-sm" id="unpublishBtn" hidden>Ngừng xuất bản</button>
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <section class="ed-preview" aria-label="Xem trước thiệp">
+      <div class="phone" id="phone"><div class="phone-screen"><iframe id="preview" src="/preview" title="Xem trước thiệp"></iframe></div></div>
+      <p class="preview-note">Xem trước trực tiếp · thay đổi được lưu tự động</p>
+    </section>
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/lunar.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/js/qr.js"></script>
+<script src="/js/invite-render.js"></script>
+<script src="/js/editor.js"></script>
+</body>
+</html>

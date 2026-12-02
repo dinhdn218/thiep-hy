@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thiệp của tôi – Thiệp Hỷ</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="app-bar">
+    <div class="container">
+      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
+      <div class="user-chip">
+        <span class="avatar" id="avatar"></span>
+        <span id="userName"></span>
+        <a class="btn btn-ghost btn-sm" id="adminLink" href="/admin" hidden>Quản trị</a>
+        <button class="btn btn-text btn-sm" id="accountBtn">Tài khoản</button>
+        <button class="btn btn-text btn-sm" id="logout">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1>Thiệp của tôi</h1>
+        <p>Tạo, chỉnh sửa và theo dõi khách mời cho từng tấm thiệp.</p>
+      </div>
+      <button class="btn btn-primary" id="newBtn">+ Tạo thiệp mới</button>
+    </div>
+    <div id="list"><p style="color:var(--muted)">Đang tải…</p></div>
+    <p class="legal-links" style="text-align:center;margin:48px 0 28px"><a href="/dieu-khoan">Điều khoản sử dụng</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/lunar.js"></script>
+  <script src="/js/invite-render.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

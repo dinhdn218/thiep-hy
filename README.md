@@ -1,0 +1,137 @@
+# Thiệp Hỷ – Website tạo thiệp cưới online
+
+Khách hàng đăng ký tài khoản, chọn mẫu, điền thông tin và nhận một đường link thiệp cưới để gửi cho khách mời.
+Khách mời mở link trên điện thoại, xác nhận tham dự và gửi lời chúc.
+
+## Chạy thử
+
+Cần Node.js 22.13 trở lên (dùng SQLite có sẵn trong Node, không cần cài cơ sở dữ liệu).
+
+```bash
+npm install
+npm run seed      # tạo tài khoản demo, tài khoản quản trị và thiệp mẫu tại /thiep/demo
+npm start         # http://localhost:3000
+```
+
+Trên Windows, nếu PowerShell báo lỗi "running scripts is disabled", dùng `npm.cmd start` thay cho `npm start`.
+
+Tài khoản do `npm run seed` tạo (chỉ để chạy thử, seed bị chặn khi `NODE_ENV=production`):
+
+| Tài khoản | Mật khẩu | Dùng để |
+|---|---|---|
+| `demo@example.com` | `demo12345` | Thử tạo/sửa thiệp |
+| `admin@example.com` | `admin12345` | Thử trang quản trị `/admin` |
+
+Khi chưa cấu hình SMTP, email quên mật khẩu được in ra cửa sổ chạy server – bấm link trong đó để thử.
+
+`npm test` chạy bộ kiểm thử (âm lịch, chống chèn mã, luồng tạo thiệp – xuất bản – RSVP, phân quyền, tải tệp,
+quên mật khẩu, captcha, quản trị, lưu trữ cloud, sao lưu).
+
+Cấu hình: sao chép `.env.example` thành `.env` và điền giá trị – các lệnh `npm` tự đọc tệp này.
+
+## Tính năng
+
+**Cho khách hàng (cô dâu, chú rể)**
+- Đăng ký / đăng nhập, quản lý nhiều thiệp
+- 4 mẫu: Hồng Phấn, Song Hỷ (đỏ – vàng truyền thống), Thanh Lịch, Đêm Sao
+- Trình chỉnh sửa có xem trước trực tiếp trên khung điện thoại, tự động lưu
+- Thông tin cô dâu chú rể, bố mẹ hai bên, nhiều sự kiện (vu quy, thành hôn, tiệc cưới…)
+- Ngày âm lịch tính tự động ("Tức ngày 09 tháng 01 năm Đinh Mùi")
+- Ảnh bìa, album ảnh (ảnh lớn được thu nhỏ ngay trên trình duyệt trước khi tải lên)
+- Chuyện tình yêu, nhạc nền
+- Hộp mừng cưới: chọn ngân hàng + nhập số tài khoản là tự có mã **VietQR** (quét bằng app mọi ngân hàng), khách bấm "Lưu ảnh QR"; vẫn tải được ảnh QR riêng
+- Thứ tự tên chú rể trước / cô dâu trước (thiệp nhà trai / nhà gái)
+- Đường link tuỳ chỉnh: `/thiep/ten-cua-ban`, bản nháp / xuất bản
+- Trang Khách mời: thống kê, danh sách RSVP, lọc, xuất CSV mở bằng Excel; duyệt / ẩn lời chúc
+- **Danh sách khách**: mỗi khách một link riêng (`/thiep/ten?k=MÃ`) – bìa hiện tên khách, biết ai **đã mở thiệp / chưa mở / chưa phản hồi** để nhắc;
+  nhóm, nhà trai / nhà gái, số người dự kiến; sao chép lời mời kèm link, mã QR riêng từng khách; khách mở lại link sửa được phản hồi cũ
+- **Nhập khách từ Excel**: tệp .xlsx / .csv hoặc dán thẳng từ Excel / Google Sheets, tự nhận cột, xem trước, bỏ tên trùng (đọc ngay trên trình duyệt)
+- **Mã QR của link thiệp** để in lên thiệp giấy / bảng chào (tải PNG hoặc SVG khổ lớn)
+- **Email báo ngay** cho cô dâu chú rể khi có khách xác nhận hoặc gửi lời chúc (bật/tắt từng loại, tối đa 30 email/thiệp/ngày)
+
+**Tài khoản & an toàn**
+- **Đăng nhập bằng Google** (tự liên kết với tài khoản cùng email; tài khoản tạo bằng Google có thể đặt thêm mật khẩu)
+- Quên mật khẩu qua email (link dùng một lần, hết hạn sau 60 phút, đăng xuất mọi thiết bị khi đổi)
+- Đổi mật khẩu, tự xoá vĩnh viễn tài khoản cùng toàn bộ dữ liệu và ảnh
+- Chống spam form đăng ký, quên mật khẩu, RSVP, lời chúc: Cloudflare Turnstile + ô bẫy bot + giới hạn tần suất theo IP
+- Tuỳ chọn duyệt lời chúc trước khi hiển thị
+- Hạn mức dung lượng ảnh/nhạc cho mỗi tài khoản (mặc định 300MB)
+- Trang Điều khoản sử dụng (`/dieu-khoan`) và Chính sách bảo mật (`/chinh-sach-bao-mat`); bắt buộc đồng ý khi đăng ký
+
+**Cho chủ website (`/admin`)**
+- Tổng quan: số người dùng, thiệp, lượt xem, RSVP, dung lượng; trạng thái cấu hình email / captcha / cloud / sao lưu
+- Người dùng: tìm kiếm, khoá / mở khoá, cấp / bỏ quyền quản trị, xoá
+- Thiệp cưới: lọc theo trạng thái, khoá thiệp kèm lý do (chủ thiệp thấy lý do, khách không mở được), xoá
+- Sao lưu: danh sách bản sao lưu, nút "Sao lưu ngay"
+
+**Cho khách mời**
+- Bìa thiệp mở cửa kèm "Trân trọng kính mời [tên khách]"
+- Lịch tháng, đồng hồ đếm ngược, chỉ đường Google Maps, thêm vào lịch
+- Xác nhận tham dự, sổ lưu bút, sao chép số tài khoản mừng cưới
+- Ảnh xem trước khi chia sẻ link (Open Graph) dùng ảnh bìa
+
+## Cấu trúc
+
+```
+server.js                 Express: trang, API, xác thực, tải tệp
+db.js                     Bảng SQLite + câu lệnh truy vấn
+seed.js                   Dữ liệu chạy thử
+lib/storage.js            Lưu tệp trên ổ đĩa hoặc cloud S3/R2
+lib/mailer.js             Gửi email (SMTP)
+lib/captcha.js            Cloudflare Turnstile + bẫy bot
+lib/backup.js             Sao lưu CSDL tự động
+lib/accounts.js           Mật khẩu, xoá thiệp / tài khoản kèm tệp
+lib/admin.js              API trang quản trị
+lib/notify.js             Email báo khách xác nhận / gửi lời chúc
+lib/google.js             Đăng nhập bằng Google (OAuth + PKCE)
+scripts/make-admin.js     Cấp quyền quản trị cho một email
+scripts/migrate-uploads.js  Chuyển ảnh cũ từ máy chủ lên cloud
+lib/renderer-node.js      Nạp bộ dựng thiệp vào Node (seed, test)
+views/                    Trang HTML (trang chủ, đăng nhập, bảng điều khiển, chỉnh sửa, khách mời, thiệp)
+public/js/invite-render.js  Dựng HTML thiệp từ dữ liệu – dùng chung cho thiệp thật và xem trước
+public/js/invite-page.js    Tương tác trên thiệp (bìa, nhạc, RSVP, lời chúc, album…)
+public/js/lunar.js          Đổi dương lịch → âm lịch
+public/js/qr.js             Mã VietQR + vẽ mã QR (SVG/PNG)
+public/js/sheet.js          Đọc Excel .xlsx / CSV trên trình duyệt
+public/css/invite.css       Giao diện 4 mẫu thiệp
+data/                     Cơ sở dữ liệu và ảnh/nhạc đã tải lên (tự tạo khi chạy)
+```
+
+Thêm mẫu thiệp mới: thêm một mục vào `TEMPLATES` trong `invite-render.js` và một khối `.theme-<tên>` trong `invite.css`.
+
+## Biến môi trường
+
+Xem đầy đủ kèm ví dụ trong `.env.example`.
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `PORT` | `3000` | Cổng chạy |
+| `NODE_ENV` | – | Đặt `production` khi chạy thật (cookie Secure, cache, chặn seed) |
+| `BASE_URL` | tự nhận | Địa chỉ website – **bắt buộc khi production** để gửi link đặt lại mật khẩu |
+| `TRUST_PROXY` | – | Đặt `1` khi chạy sau Nginx / proxy / Cloudflare |
+| `DATA_DIR` | `./data` | Nơi lưu CSDL, tệp tải lên và bản sao lưu |
+| `SITE_NAME` | `Thiệp Hỷ` | Tên hiển thị |
+| `CONTACT_EMAIL` | – | Email liên hệ hiển thị trong điều khoản / chính sách |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | – | Gửi email (quên mật khẩu, báo khách phản hồi) |
+| `NOTIFY_DAILY_LIMIT` | `30` | Số email báo tin tối đa mỗi thiệp mỗi ngày |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Bật "Tiếp tục với Google" (redirect URI: `<BASE_URL>/auth/google/callback`) |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | – | Bật captcha Cloudflare Turnstile |
+| `STORAGE_DRIVER=s3`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `S3_PUBLIC_URL` | – | Lưu ảnh trên Cloudflare R2 / S3 |
+| `UPLOAD_QUOTA_MB` | `300` | Dung lượng tối đa mỗi tài khoản |
+| `BACKUP_INTERVAL_HOURS` | `24` | Chu kỳ sao lưu (0 = tắt) |
+| `BACKUP_KEEP` | `14` | Số bản sao lưu giữ lại |
+
+## Trước khi đưa lên mạng
+
+1. Chạy sau HTTPS (Nginx/Caddy) với `NODE_ENV=production`, `TRUST_PROXY=1`, `BASE_URL=https://ten-mien-cua-ban`.
+2. Cấu hình SMTP (email quên mật khẩu, báo khách phản hồi) và khoá Cloudflare Turnstile (captcha).
+   Nếu muốn đăng nhập bằng Google: tạo OAuth client trong Google Cloud Console (hướng dẫn trong `.env.example`),
+   khai báo redirect URI `https://ten-mien-cua-ban/auth/google/callback` và hoàn tất màn hình xin quyền (OAuth consent screen).
+3. Tạo bucket Cloudflare R2 / S3, điền biến `S3_*`, rồi chạy `npm run migrate-uploads` nếu đã có ảnh trên máy.
+4. Đăng ký tài khoản của bạn trên website, rồi chạy `npm run make-admin -- email@cua-ban.com` để có quyền quản trị.
+5. Đặt `CONTACT_EMAIL`, đọc lại và chỉnh `views/terms.html`, `views/privacy.html` cho đúng thực tế
+   (đây là bản mẫu – nên nhờ người có chuyên môn pháp lý rà soát).
+6. Sao lưu: bản sao lưu nằm ở `data/backups` (kèm bản trên cloud nếu bật S3). Nên sao chép định kỳ ra nơi khác.
+   Khôi phục: dừng server, xoá `data/app.db-wal` và `data/app.db-shm` (nếu có), thay `data/app.db` bằng bản sao lưu (đổi tên thành `app.db`), rồi khởi động lại.
+
+Chưa có: thanh toán / gói trả phí, đăng nhập bằng Zalo, gửi thiệp tự động qua Zalo OA / SMS.
