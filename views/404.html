@@ -5,16 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Không tìm thấy – Thiệp Hỷ</title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Playfair+Display:wght@600&display=swap">
+  <link rel="preload" href="/fonts/prata-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/prata-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
   <main class="notfound">
     <div>
+      <a class="logo nf-logo" href="/"><span class="logo-mark" aria-hidden="true">囍</span>Thiệp Hỷ</a>
       <h1>404</h1>
       <h2 style="font-family:var(--f-display)">Không tìm thấy trang hoặc thiệp</h2>
       <p style="color:var(--muted);max-width:420px;margin:0 auto 24px">Đường link có thể đã bị đổi, hoặc thiệp chưa được xuất bản. Bạn hãy kiểm tra lại với người gửi nhé.</p>
-      <a class="btn btn-primary" href="/">Về trang chủ</a>
+      <div class="hero-cta" style="justify-content:center;margin:0">
+        <a class="btn btn-primary" href="/">Về trang chủ</a>
+        <a class="btn btn-ghost" href="/mau-thiep-cuoi">Xem mẫu thiệp</a>
+      </div>
     </div>
   </main>
 </body>

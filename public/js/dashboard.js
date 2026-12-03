@@ -14,6 +14,7 @@
     document.getElementById('accountBtn').addEventListener('click', () => accountModal(user));
     document.getElementById('adminLink').hidden = user.role !== 'admin';
     document.getElementById('newBtn').addEventListener('click', () => pickTemplate());
+    document.querySelectorAll('[data-new-invite]').forEach((b) => b.addEventListener('click', () => pickTemplate()));
 
     const params = new URLSearchParams(location.search);
     const wanted = params.get('new');
@@ -47,6 +48,7 @@
   }
 
   function render(items) {
+    list.removeAttribute('aria-busy');
     if (!items.length) {
       list.innerHTML = `
         <div class="card empty">
@@ -57,8 +59,8 @@
       list.querySelector('[data-new]').addEventListener('click', () => pickTemplate());
       return;
     }
-    list.innerHTML = `<div class="inv-grid">${items.map((inv) => `
-      <article class="inv-card card" data-id="${inv.id}">
+    list.innerHTML = `<div class="inv-grid">${items.map((inv, i) => `
+      <article class="inv-card card" data-id="${inv.id}" style="--i:${Math.min(i, 8)}">
         ${thumb(inv)}
         <div class="inv-body">
           <h3>${esc(inv.title)}</h3>

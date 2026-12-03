@@ -5,36 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thiệp của tôi – Thiệp Hỷ</title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="preload" href="/fonts/prata-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/prata-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-  <header class="app-bar">
-    <div class="container">
-      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
-      <div class="user-chip">
-        <span class="avatar" id="avatar"></span>
-        <span id="userName"></span>
-        <a class="btn btn-ghost btn-sm" id="adminLink" href="/admin" hidden>Quản trị</a>
-        <button class="btn btn-text btn-sm" id="accountBtn">Tài khoản</button>
-        <button class="btn btn-text btn-sm" id="logout">Đăng xuất</button>
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Menu ứng dụng">
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">囍</span>Thiệp Hỷ</a>
+      <button class="btn btn-gold side-cta" type="button" data-new-invite><svg class="i" aria-hidden="true"><use href="/img/icons.svg#plus"/></svg>Tạo thiệp mới</button>
+      <div>
+        <p class="side-label">Không gian của bạn</p>
+        <nav class="side-nav">
+          <a href="/dashboard" class="on" aria-current="page"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#layout-dashboard"/></svg>Thiệp của tôi</a>
+          <a href="/mau-thiep-cuoi"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#layout-template"/></svg>Mẫu thiệp</a>
+          <a href="/cam-nang"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#book-open"/></svg>Cẩm nang cưới</a>
+          <a href="/cong-cu"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#wrench"/></svg>Công cụ miễn phí</a>
+          <a href="/admin" id="adminLink" hidden><svg class="i" aria-hidden="true"><use href="/img/icons.svg#shield-check"/></svg>Quản trị</a>
+        </nav>
       </div>
-    </div>
-  </header>
-
-  <main class="container">
+      <div class="side-foot">
+        <div class="side-user"><span class="avatar" id="avatar" aria-hidden="true"></span><div><b id="userName"></b><small data-user-email></small></div></div>
+        <nav class="side-nav">
+          <button type="button" id="accountBtn"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#settings"/></svg>Tài khoản</button>
+          <button type="button" id="logout"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#log-out"/></svg>Đăng xuất</button>
+        </nav>
+      </div>
+    </aside>
+    <main class="app-main">
+      <div class="app-top">
+        <button class="nav-menu" type="button" data-side-toggle aria-label="Mở menu" aria-controls="side" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg></button>
+        <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">囍</span>Thiệp Hỷ</a>
+      </div>
     <div class="page-head">
       <div>
         <h1>Thiệp của tôi</h1>
         <p>Tạo, chỉnh sửa và theo dõi khách mời cho từng tấm thiệp.</p>
       </div>
-      <button class="btn btn-primary" id="newBtn">+ Tạo thiệp mới</button>
+      <button class="btn btn-primary" id="newBtn"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#plus"/></svg>Tạo thiệp mới</button>
     </div>
-    <div id="list"><p style="color:var(--muted)">Đang tải…</p></div>
+    <div id="list" aria-busy="true"><div class="inv-grid" aria-label="Đang tải danh sách thiệp">
+      <div class="card card-skel"><div class="skel skel-thumb"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div></div>
+      <div class="card card-skel"><div class="skel skel-thumb"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div></div>
+      <div class="card card-skel"><div class="skel skel-thumb"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div></div>
+    </div></div>
     <p class="legal-links" style="text-align:center;margin:48px 0 28px"><a href="/dieu-khoan">Điều khoản sử dụng</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
-  </main>
+    </main>
+  </div>
 
   <script src="/js/common.js"></script>
   <script src="/js/lunar.js"></script>

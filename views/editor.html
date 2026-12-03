@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chỉnh sửa thiệp – Thiệp Hỷ</title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="preload" href="/fonts/prata-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/prata-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/editor.css">
 </head>
 <body class="editor">
 <div class="ed">
   <header class="ed-bar">
-    <a class="btn btn-text btn-sm" href="/dashboard" title="Về danh sách thiệp">←<span class="hide-sm">&nbsp;Thiệp của tôi</span></a>
+    <a class="btn btn-text btn-sm ed-back" href="/dashboard" title="Về danh sách thiệp"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#arrow-left"/></svg><span class="logo-mark" aria-hidden="true">囍</span><span class="hide-sm">Thiệp của tôi</span></a>
     <div class="ed-title">
       <b id="edTitle">Đang tải…</b>
       <span class="save-state" id="saveState">Đã lưu</span>
@@ -25,9 +26,9 @@
         <button type="button" class="on" data-view="form">Sửa</button>
         <button type="button" data-view="preview">Xem</button>
       </div>
-      <button type="button" class="btn btn-gold btn-sm" id="upgradeBtn" hidden>★<span class="hide-sm">&nbsp;Nâng cấp</span></button>
-      <a class="btn btn-ghost btn-sm hide-sm" id="viewLink" target="_blank" rel="noopener">Mở thiệp</a>
-      <button class="btn btn-primary btn-sm" id="publishBtn" disabled>Xuất bản</button>
+      <button type="button" class="btn btn-outline-light btn-sm ed-upgrade" id="upgradeBtn" hidden><svg class="i" aria-hidden="true"><use href="/img/icons.svg#crown"/></svg><span class="hide-sm">Nâng cấp</span></button>
+      <a class="btn btn-outline-light btn-sm hide-sm" id="viewLink" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#eye"/></svg>Mở thiệp</a>
+      <button class="btn btn-gold btn-sm" id="publishBtn" disabled>Xuất bản</button>
     </div>
   </header>
 

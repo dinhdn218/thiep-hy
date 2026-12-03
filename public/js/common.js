@@ -37,7 +37,7 @@ window.App = (function () {
     el.className = `toast ${type}`;
     el.textContent = msg;
     box.appendChild(el);
-    setTimeout(() => el.remove(), 3200);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 3200);
   }
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -50,7 +50,9 @@ window.App = (function () {
     const close = () => {
       if (closed) return;
       closed = true;
-      bg.remove();
+      // hiệu ứng đóng ngắn rồi mới gỡ khỏi trang (bỏ qua khi người dùng muốn giảm chuyển động)
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) bg.remove();
+      else { bg.classList.add('out'); bg.style.pointerEvents = 'none'; setTimeout(() => bg.remove(), 210); }
       document.removeEventListener('keydown', onKey);
       onClose?.();
     };
@@ -111,10 +113,42 @@ window.App = (function () {
     location.href = '/';
   }
 
-  async function me() {
-    const { user } = await api('/api/me');
-    return user;
+  // Thông tin người đang đăng nhập (gọi API một lần cho mỗi trang)
+  let mePromise = null;
+  function me() {
+    mePromise = mePromise || api('/api/me').then((r) => r.user);
+    return mePromise;
   }
+
+  // Khung ứng dụng có thanh bên: mở/đóng menu trên điện thoại, điền tên người dùng, nút đăng xuất
+  function shell() {
+    const root = document.querySelector('.shell');
+    if (!root) return;
+    let scrim = null;
+    const set = (open) => {
+      root.classList.toggle('side-open', open);
+      root.querySelectorAll('[data-side-toggle]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
+      if (open && !scrim) {
+        scrim = document.createElement('div');
+        scrim.className = 'side-scrim';
+        scrim.addEventListener('click', () => set(false));
+        root.appendChild(scrim);
+      } else if (!open && scrim) { scrim.remove(); scrim = null; }
+    };
+    root.addEventListener('click', (e) => { if (e.target.closest('[data-side-toggle]')) set(!root.classList.contains('side-open')); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('side-open')) set(false); });
+    root.querySelectorAll('[data-logout]').forEach((b) => b.addEventListener('click', logout));
+    if (!root.querySelector('[data-user-name], [data-user-email], [data-user-avatar], [data-admin-only]')) return;
+    me().then((u) => {
+      if (!u) return;
+      root.querySelectorAll('[data-user-name]').forEach((el) => { el.textContent = u.name; });
+      root.querySelectorAll('[data-user-email]').forEach((el) => { el.textContent = u.email || ''; });
+      root.querySelectorAll('[data-user-avatar]').forEach((el) => { el.textContent = (u.name.trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase(); });
+      root.querySelectorAll('[data-admin-only]').forEach((el) => { el.hidden = u.role !== 'admin'; });
+    }).catch(() => {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', shell);
+  else shell();
 
   // Thu nhỏ ảnh lớn ngay trên trình duyệt trước khi tải lên (nhanh hơn, tiết kiệm dung lượng)
   async function prepareImage(file, maxSide = 1800) {
@@ -175,5 +209,5 @@ window.App = (function () {
     });
   }
 
-  return { api, toast, esc, modal, confirmBox, copy, formatDate, formatTime, logout, me, upload, qrModal, saveBlob };
+  return { api, toast, esc, modal, confirmBox, copy, formatDate, formatTime, logout, me, upload, qrModal, saveBlob, shell };
 })();

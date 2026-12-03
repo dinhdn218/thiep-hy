@@ -6,13 +6,13 @@
   <meta name="robots" content="noindex">
   <title>Quản trị – Thiệp Hỷ</title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="preload" href="/fonts/prata-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/prata-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/editor.css">
   <style>
-    .admin-tag { padding: 3px 10px; border-radius: 999px; background: #2b2024; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
     .sys { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .sys-item { display: flex; gap: 12px; padding: 16px 18px; }
     .sys-item .dot { flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--ok); }
@@ -35,22 +35,35 @@
   </style>
 </head>
 <body>
-  <header class="app-bar">
-    <div class="container">
-      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
-      <span class="admin-tag">QUẢN TRỊ</span>
-      <div class="user-chip">
-        <span id="userName"></span>
-        <a class="btn btn-text btn-sm" href="/dashboard">Thiệp của tôi</a>
-        <button class="btn btn-text btn-sm" id="logout">Đăng xuất</button>
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Menu ứng dụng">
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">囍</span>Thiệp Hỷ</a>
+      <a class="btn btn-gold side-cta" href="/dashboard?new=red"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#plus"/></svg>Tạo thiệp mới</a>
+      <div>
+        <p class="side-label">Không gian của bạn</p>
+        <nav class="side-nav">
+          <a href="/dashboard"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#layout-dashboard"/></svg>Thiệp của tôi</a>
+          <a href="/mau-thiep-cuoi"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#layout-template"/></svg>Mẫu thiệp</a>
+          <a href="/cam-nang"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#book-open"/></svg>Cẩm nang cưới</a>
+          <a href="/cong-cu"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#wrench"/></svg>Công cụ miễn phí</a>
+          <a href="/admin" class="on" aria-current="page"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#shield-check"/></svg>Quản trị</a>
+        </nav>
       </div>
-    </div>
-  </header>
-
-  <main class="container" style="padding-bottom:60px">
+      <div class="side-foot">
+        <div class="side-user"><span class="avatar" data-user-avatar aria-hidden="true"></span><div><b id="userName"></b><small data-user-email></small></div></div>
+        <nav class="side-nav">
+          <button type="button" id="logout"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#log-out"/></svg>Đăng xuất</button>
+        </nav>
+      </div>
+    </aside>
+    <main class="app-main">
+      <div class="app-top">
+        <button class="nav-menu" type="button" data-side-toggle aria-label="Mở menu" aria-controls="side" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg></button>
+        <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">囍</span>Thiệp Hỷ</a>
+      </div>
     <div class="page-head">
       <div>
-        <h1>Quản trị website</h1>
+        <h1>Quản trị website <span class="pill gold" style="vertical-align:middle;font-family:var(--f-body)">Admin</span></h1>
         <p>Theo dõi hoạt động, quản lý người dùng, kiểm duyệt thiệp và sao lưu dữ liệu.</p>
       </div>
     </div>
@@ -154,7 +167,8 @@
       </div>
       <p class="hint" style="margin-top:14px">Bản sao lưu nằm trong thư mục <code>data/backups</code> trên máy chủ. Để khôi phục: dừng server, xoá <code>data/app.db-wal</code> và <code>data/app.db-shm</code> (nếu có), thay tệp <code>data/app.db</code> bằng bản sao lưu (đổi tên thành <code>app.db</code>) rồi khởi động lại.</p>
     </section>
-  </main>
+    </main>
+  </div>
 
   <script src="/js/common.js"></script>
   <script src="/js/admin.js"></script>

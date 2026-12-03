@@ -3,127 +3,222 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('js')</script>
   {{SEO_HEAD}}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
+  {{FONTS}}
   <link rel="stylesheet" href="/css/app.css">
 </head>
-<body>
-  <nav class="nav">
-    <div class="container nav-in">
-      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
-      <div class="nav-links">
-        <a href="#mau-thiep">Mẫu thiệp</a>
-        <a href="#tinh-nang">Tính năng</a>
-        <a href="#bang-gia">Bảng giá</a>
-        <a href="/cam-nang">Cẩm nang</a>
-        <a href="#hoi-dap">Hỏi đáp</a>
-      </div>
-      <div class="nav-cta" id="navCta">
-        <a class="btn btn-text" href="/login">Đăng nhập</a>
-        <a class="btn btn-primary" href="/dashboard?new=blush">Tạo thiệp<span class="hide-xs"> miễn phí</span></a>
-      </div>
-    </div>
-  </nav>
+<body class="site home">
+  {{NAV}}
 
-  <header class="hero">
+  <header class="hero" id="top">
+    <canvas class="dust" aria-hidden="true"></canvas>
     <div class="container hero-in">
-      <div>
-        <h1>Thiệp cưới online <em>xinh xắn</em>,<br>gửi khách chỉ bằng một đường link</h1>
-        <p class="lead">Chọn mẫu, điền thông tin, thêm ảnh cưới — trong 5 phút bạn đã có tấm thiệp riêng để gửi qua Zalo, Messenger. Khách mời xác nhận tham dự và gửi lời chúc ngay trên điện thoại.</p>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="seal" aria-hidden="true">囍</span>Thiệp cưới online · Miễn phí</p>
+        <h1>
+          <span class="line"><span class="w" style="--i:0">Thiệp</span> <span class="w" style="--i:1">cưới</span> <span class="w" style="--i:2">online</span></span>
+          <span class="line"><span class="w" style="--i:3">báo</span> <span class="w" style="--i:4">hỷ</span> <span class="w" style="--i:5">thời</span> <span class="w" style="--i:6">nay,</span></span>
+          <span class="line"><span class="w shine" style="--i:7">đẹp</span> <span class="w shine" style="--i:8">như</span> <span class="w shine" style="--i:9">thiệp</span> <span class="w shine" style="--i:10">đỏ</span> <span class="w shine" style="--i:11">xưa</span></span>
+        </h1>
+        <p class="lead">Chọn mẫu, điền thông tin, thêm ảnh cưới – 5 phút là có thiệp riêng gửi qua Zalo, Messenger. Ngày âm lịch, Can Chi và lời mời hai họ được ghi sẵn; khách xác nhận tham dự và gửi lời chúc ngay trên điện thoại.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="/dashboard?new=blush">Bắt đầu tạo thiệp</a>
-          <a class="btn btn-ghost btn-lg" href="#mau-thiep">Xem mẫu thiệp</a>
+          <a class="btn btn-gold btn-lg" href="/dashboard?new=red">Tạo thiệp miễn phí <svg class="i i-go" aria-hidden="true"><use href="/img/icons.svg#arrow-right"/></svg></a>
+          <a class="btn btn-outline-light btn-lg" href="#mau-thiep">Xem mẫu thiệp</a>
         </div>
         <ul class="hero-points">
-          <li>Không cần cài đặt</li>
-          <li>Ghi ngày âm lịch tự động</li>
-          <li>Tên khách mời riêng</li>
+          <li><svg class="i" aria-hidden="true"><use href="/img/icons.svg#check"/></svg>Không cần cài đặt</li>
+          <li><svg class="i" aria-hidden="true"><use href="/img/icons.svg#check"/></svg>Ghi ngày âm lịch tự động</li>
+          <li><svg class="i" aria-hidden="true"><use href="/img/icons.svg#check"/></svg>Tên riêng từng khách mời</li>
         </ul>
       </div>
       <div class="hero-visual">
-        <div class="float-chip c1"><i>✓</i>Lan Anh xác nhận tham dự</div>
-        <div class="phone"><div class="phone-screen"><iframe src="/preview?template=blush" title="Thiệp mẫu Hồng Phấn" tabindex="-1"></iframe></div></div>
-        <div class="float-chip c2"><i>♥</i>3 lời chúc mới</div>
+        <div class="halo" aria-hidden="true"></div>
+        <div class="phone hero-phone" data-live="red"><div class="phone-screen"><img src="/img/tpl/red.webp" alt="Thiệp cưới online mẫu Song Hỷ trên điện thoại" width="390" height="832" fetchpriority="high"></div></div>
+        <div class="chip c1" style="--d:0" aria-hidden="true"><span class="ic ok"><svg class="i"><use href="/img/icons.svg#user-check"/></svg></span><span><b>Lan Anh xác nhận tham dự</b><small>Nhà gái · 2 người</small></span></div>
+        <div class="chip c2" style="--d:1" aria-hidden="true"><span class="ic"><svg class="i"><use href="/img/icons.svg#message-circle-heart"/></svg></span><span><b>Lời chúc mới</b><small>"Trăm năm hạnh phúc nhé!"</small></span></div>
+        <div class="chip c3" style="--d:2" aria-hidden="true"><span class="ic gold"><svg class="i"><use href="/img/icons.svg#gift"/></svg></span><span><b>Mừng cưới qua VietQR</b><small>Quét bằng app ngân hàng bất kỳ</small></span></div>
       </div>
     </div>
   </header>
 
-  <section class="section section-alt" id="mau-thiep">
+  <section class="facts" aria-label="Thiệp Hỷ trong vài con số">
     <div class="container">
-      <div class="section-head">
+      <div class="facts-in" data-reveal>
+        <div class="fact"><b data-count="7">7</b><span>mẫu thiệp cưới</span></div>
+        <div class="fact"><b><span data-count="5">5</span> phút</b><span>là có thiệp để gửi</span></div>
+        <div class="fact"><b>0đ</b><span>để bắt đầu</span></div>
+        <div class="fact"><b data-count="2">2</b><span>ngôn ngữ Việt – Anh</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mau-thiep">
+    <div class="container">
+      <div class="section-head" data-reveal>
         <span class="kicker">Mẫu thiệp</span>
         <h2>Bảy phong cách cho ngày trọng đại</h2>
-        <p>Đổi mẫu bất cứ lúc nào – nội dung của bạn được giữ nguyên. Với gói Cao cấp, bạn còn tự chọn màu chủ đạo và phông chữ.</p>
+        <p>Từ thiệp đỏ song hỷ truyền thống đến tối giản hiện đại. Đổi mẫu bất cứ lúc nào – nội dung của bạn được giữ nguyên.</p>
       </div>
-      <div class="tpl-grid" id="tplGrid">
-        {{TPL_GRID}}
+    </div>
+    <div class="marquee" id="tplGrid">
+      <div class="marquee-track">
+        {{TPL_MARQUEE}}
       </div>
-      <p class="center more-link"><a href="/mau-thiep-cuoi">Xem chi tiết từng mẫu thiệp cưới →</a></p>
+    </div>
+    <p class="center more-link"><a class="btn btn-ghost" href="/mau-thiep-cuoi">Xem chi tiết từng mẫu thiệp cưới <svg class="i i-go" aria-hidden="true"><use href="/img/icons.svg#arrow-right"/></svg></a></p>
+  </section>
+
+  <section class="section section-alt" id="cach-tao">
+    <div class="container steps-grid">
+      <div>
+        <div class="section-head left" data-reveal>
+          <span class="kicker">Cách tạo</span>
+          <h2>Ba bước là xong</h2>
+          <p>Không cần biết thiết kế. Thiệp có sẵn nội dung mẫu, bạn chỉ việc sửa lại cho đúng.</p>
+        </div>
+        <ol class="steps">
+          <li class="step on" data-step="0"><h3>Chọn mẫu thiệp</h3><p>Bảy phong cách, từ đỏ – vàng truyền thống đến tối giản. Gói Cao cấp còn cho tự chọn màu chủ đạo và phông chữ.</p></li>
+          <li class="step" data-step="1"><h3>Điền thông tin</h3><p>Tên cô dâu chú rể, gia đình hai họ, giờ lễ, địa điểm, ảnh cưới. Ngày âm lịch tự tính, thấy kết quả ngay khi gõ.</p></li>
+          <li class="step" data-step="2"><h3>Xuất bản &amp; gửi link</h3><p>Bấm xuất bản, gửi link qua Zalo, Messenger hoặc tạo link riêng có tên từng khách. In mã QR lên thiệp giấy nếu cần.</p></li>
+        </ol>
+      </div>
+      <div class="steps-visual" aria-hidden="true">
+        <div class="phone"><div class="phone-screen">
+          <div class="screen on" data-screen="0">
+            <p class="scr-title">Chọn mẫu thiệp</p>
+            <div class="scr-grid">
+              <div class="scr-tpl sel" style="background:#fff8ec;color:#b3141b">N&amp;A</div>
+              <div class="scr-tpl" style="background:#fffaf8;color:#c4877f">N&amp;A</div>
+              <div class="scr-tpl" style="background:#111d3d;color:#d6b56d">N&amp;A</div>
+              <div class="scr-tpl" style="background:#fff6f5;color:#c0587a">N&amp;A</div>
+            </div>
+          </div>
+          <div class="screen" data-screen="1">
+            <p class="scr-title">Thông tin thiệp</p>
+            <div class="scr-field"><span>Chú rể</span><div data-type="Hoàng Nam"></div></div>
+            <div class="scr-field"><span>Cô dâu</span><div data-type="Minh Anh"></div></div>
+            <div class="scr-field"><span>Ngày cưới</span><div data-type="Chủ Nhật, 14/02/2027"></div></div>
+            <div class="scr-mini"><small>Tức ngày 09 tháng Giêng năm Đinh Mùi</small><b>Nam &amp; Anh</b></div>
+          </div>
+          <div class="screen" data-screen="2">
+            <p class="scr-title">Gửi cho khách mời</p>
+            <div class="scr-link"><svg class="i"><use href="/img/icons.svg#link"/></svg><code>/thiep/nam-anh</code><svg class="i"><use href="/img/icons.svg#copy"/></svg></div>
+            <div class="scr-share">
+              <div><i style="background:#0068ff">Zalo</i>Zalo</div>
+              <div><i style="background:linear-gradient(135deg,#00b2ff,#a033ff,#ff5c87)">M</i>Messenger</div>
+              <div><i style="background:#8f1d22"><svg class="i"><use href="/img/icons.svg#qr-code"/></svg></i>Mã QR</div>
+            </div>
+            <div class="scr-qr" data-fake-qr></div>
+            <div class="scr-msg">Trân trọng kính mời bạn đến dự lễ thành hôn của Nam &amp; Anh.</div>
+          </div>
+        </div></div>
+      </div>
     </div>
   </section>
 
   <section class="section" id="tinh-nang">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <span class="kicker">Tính năng</span>
         <h2>Mọi thứ một tấm thiệp cưới cần</h2>
+        <p>Đủ cho cả khách mời lẫn cô dâu chú rể – từ lời mời trang trọng đến sổ lưu bút, mừng cưới và xếp bàn tiệc.</p>
       </div>
-      <div class="feat-grid">
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div><h3>Đường link riêng</h3><p>Thiệp có địa chỉ đẹp như /thiep/nam-anh, gửi qua Zalo, Facebook, tin nhắn.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><h3>Tên khách mời</h3><p>Tạo link riêng cho từng khách: "Trân trọng kính mời Anh Minh" hiện ngay trên bìa thiệp.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Ngày âm lịch</h3><p>Tự động ghi "Tức ngày … tháng … năm Bính Ngọ", kèm lịch tháng và đồng hồ đếm ngược.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Xác nhận tham dự</h3><p>Khách báo đi hay không, số người, khách nhà trai hay nhà gái. Xuất Excel để xếp bàn.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Sổ lưu bút</h3><p>Lời chúc hiện ngay trên thiệp. Bạn có thể ẩn hoặc xoá lời chúc không phù hợp.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg></div><h3>Hộp mừng cưới</h3><p>Hiển thị mã QR và số tài khoản của cô dâu, chú rể, có nút sao chép nhanh.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>Nhạc nền</h3><p>Tải lên bản nhạc yêu thích, tự phát khi khách mở thiệp.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><h3>Chỉ đường & lịch</h3><p>Nút mở Google Maps và thêm sự kiện vào lịch điện thoại chỉ với một chạm.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><circle cx="4.5" cy="6" r="1.6"/><circle cx="19.5" cy="6" r="1.6"/><circle cx="4.5" cy="18" r="1.6"/><circle cx="19.5" cy="18" r="1.6"/></svg></div><h3>Xếp bàn tiệc</h3><p>Tự xếp bàn theo nhà trai / nhà gái và theo nhóm, kéo thả để chỉnh, in sơ đồ cho lễ tân. Khách xem được số bàn trên link riêng.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div><h3>Album ảnh của khách</h3><p>Khách chụp ảnh trong đám cưới và gửi ngay lên thiệp. Bạn duyệt ảnh và tải về toàn bộ chỉ với một nút.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5 11c2.5-1 4.5-3.5 5-6M6 7c1 2 3 3.5 5 4"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg></div><h3>Song ngữ Việt – Anh</h3><p>Một thiệp, hai ngôn ngữ cho bạn bè quốc tế. Khách nước ngoài tự thấy bản tiếng Anh.</p></div>
-        <div class="feat card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div><h3>Mã QR in thiệp</h3><p>In mã QR lên thiệp giấy để khách quét là mở thiệp online – kèm mã VietQR mừng cưới tự tạo theo số tài khoản.</p></div>
+      <div class="bento">
+        <article class="tile card red t-wide" data-reveal style="--i:0">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#user-round"/></svg></div>
+          <h3>Tên riêng từng khách mời</h3>
+          <p>Mỗi khách một link riêng – bìa thiệp hiện đúng tên người được mời. Biết ai đã mở thiệp, ai chưa phản hồi để nhắc.</p>
+          <div class="tile-vis"><div class="inv-mini"><small>Trân trọng kính mời</small><b data-names="Anh Minh &amp; gia đình|Cô Lan|Bạn Tuấn|Chị Hà &amp; anh Khoa">Anh Minh &amp; gia đình</b></div></div>
+        </article>
+        <article class="tile card t-tall" data-reveal style="--i:1">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#calendar-heart"/></svg></div>
+          <h3>Ngày âm lịch &amp; Can Chi</h3>
+          <p>Chọn ngày dương lịch, thiệp tự ghi thứ, ngày âm và năm Can Chi, kèm lịch tháng và đồng hồ đếm ngược.</p>
+          <div class="tile-vis"><div class="lunar-card"><div class="day">14</div><div class="mon">Chủ Nhật · Tháng 02 · 2027</div><div class="lun">Tức ngày 09 tháng Giêng<br>năm Đinh Mùi</div></div></div>
+        </article>
+        <article class="tile card" data-reveal style="--i:2">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#list-checks"/></svg></div>
+          <h3>Xác nhận tham dự</h3>
+          <p>Khách báo đi hay không, số người, nhà trai hay nhà gái. Xuất Excel để xếp bàn.</p>
+          <div class="tile-vis bars">
+            <div class="bar-row">Nhà trai<span class="bar"><i style="--w:78%"></i></span><b data-count="86">86</b></div>
+            <div class="bar-row">Nhà gái<span class="bar g"><i style="--w:64%"></i></span><b data-count="72">72</b></div>
+          </div>
+        </article>
+        <article class="tile card gold" data-reveal style="--i:3">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#gift"/></svg></div>
+          <h3>Hộp mừng cưới VietQR</h3>
+          <p>Chọn ngân hàng, nhập số tài khoản là có mã QR – khách quét bằng app nào cũng được.</p>
+          <div class="tile-vis"><div class="qr-mini" data-fake-qr></div></div>
+        </article>
+        <article class="tile card" data-reveal style="--i:4">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#message-circle-heart"/></svg></div>
+          <h3>Sổ lưu bút</h3>
+          <p>Lời chúc hiện ngay trên thiệp. Bạn duyệt, ẩn hoặc xoá lời chúc không phù hợp.</p>
+        </article>
+        <article class="tile card" data-reveal style="--i:5">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#music"/></svg></div>
+          <h3>Nhạc nền</h3>
+          <p>Tải lên bản nhạc yêu thích, phát khi khách mở thiệp.</p>
+        </article>
+        <article class="tile card t-wide" data-reveal style="--i:6">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#armchair"/></svg></div>
+          <h3>Xếp bàn tiệc</h3>
+          <p>Tự xếp theo nhà trai / nhà gái và nhóm, kéo thả để chỉnh, in sơ đồ cho lễ tân. Khách xem được số bàn trên link riêng.</p>
+          <div class="tile-vis tables"><span class="full">B1</span><span class="full">B2</span><span class="full">B3</span><span>B4</span><span>B5</span><span>B6</span></div>
+        </article>
+        <article class="tile card" data-reveal style="--i:7">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#map-pin"/></svg></div>
+          <h3>Chỉ đường &amp; lịch</h3>
+          <p>Mở Google Maps và thêm sự kiện vào lịch điện thoại chỉ với một chạm.</p>
+        </article>
+        <article class="tile card" data-reveal style="--i:8">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#images"/></svg></div>
+          <h3>Album ảnh của khách</h3>
+          <p>Khách gửi ảnh chụp trong đám cưới ngay trên thiệp, bạn tải về toàn bộ bằng một nút.</p>
+        </article>
+        <article class="tile card t-wide" data-reveal style="--i:9">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#languages"/></svg></div>
+          <h3>Song ngữ Việt – Anh</h3>
+          <p>Một thiệp, hai ngôn ngữ cho bạn bè quốc tế. Trình duyệt tiếng nước ngoài tự mở bản tiếng Anh.</p>
+        </article>
+        <article class="tile card t-wide" data-reveal style="--i:10">
+          <div class="ico"><svg class="i" aria-hidden="true"><use href="/img/icons.svg#qr-code"/></svg></div>
+          <h3>Mã QR in thiệp giấy</h3>
+          <p>In mã QR lên thiệp giấy hoặc bảng chào mừng – khách quét bằng camera là mở được thiệp online.</p>
+        </article>
       </div>
     </div>
   </section>
 
   <section class="section section-alt" id="bang-gia">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <span class="kicker">Bảng giá</span>
-        <h2>Miễn phí để bắt đầu, nâng cấp khi bạn cần</h2>
+        <h2>Miễn phí để bắt đầu, nâng cấp khi cần</h2>
         <p>Thanh toán một lần cho mỗi thiệp – không thuê bao, không phí ẩn. Gói Miễn phí vẫn có đủ các tính năng cốt lõi.</p>
       </div>
-      <div class="price-grid" id="priceGrid">{{PRICE_GRID}}</div>
+      <div class="price-grid" id="priceGrid" data-reveal>{{PRICE_GRID}}</div>
     </div>
   </section>
 
-  <section class="section" id="cach-tao">
-    <div class="container">
-      <div class="section-head">
-        <span class="kicker">Cách tạo</span>
-        <h2>Ba bước là xong</h2>
+  <section class="section" id="hoi-dap">
+    <div class="container faq-wrap">
+      <div class="section-head left" data-reveal>
+        <span class="kicker">Hỏi đáp</span>
+        <h2>Câu hỏi thường gặp</h2>
+        <p>Chưa thấy câu trả lời bạn cần? Xem thêm <a href="/cam-nang">cẩm nang cưới hỏi</a> hoặc thử tạo một thiệp – hoàn toàn miễn phí.</p>
       </div>
-      <div class="steps">
-        <div class="step card"><h3>Chọn mẫu thiệp</h3><p>Chọn phong cách bạn thích. Thiệp đã có sẵn nội dung mẫu để bạn sửa cho nhanh.</p></div>
-        <div class="step card"><h3>Điền thông tin</h3><p>Tên cô dâu chú rể, gia đình, giờ lễ, địa điểm, ảnh cưới. Thấy kết quả ngay khi gõ.</p></div>
-        <div class="step card"><h3>Xuất bản & gửi link</h3><p>Bấm xuất bản, sao chép link hoặc tạo link riêng cho từng khách rồi gửi đi.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-alt" id="hoi-dap">
-    <div class="container">
-      <div class="section-head"><span class="kicker">Hỏi đáp</span><h2>Câu hỏi thường gặp</h2></div>
-      <div class="faq">
+      <div class="faq" data-reveal>
         {{FAQ}}
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section-alt">
     <div class="container">
-      <div class="section-head"><span class="kicker">Cẩm nang</span><h2>Cẩm nang cưới hỏi</h2><p>Cách ghi thiệp, lời mời hay, ghi ngày âm lịch và những điều nên biết khi chuẩn bị đám cưới.</p></div>
+      <div class="section-head" data-reveal><span class="kicker">Cẩm nang</span><h2>Cẩm nang cưới hỏi</h2><p>Cách ghi thiệp, lời mời hay, ghi ngày âm lịch và những điều nên biết khi chuẩn bị đám cưới.</p></div>
       <div class="art-grid">
         {{ARTICLES}}
       </div>
@@ -131,18 +226,21 @@
     </div>
   </section>
 
-  <section class="section section-tight-top">
-    <div class="container">
-      <div class="cta-band">
-        <h2>Sẵn sàng gửi lời mời đến người thân yêu?</h2>
-        <p>Tạo thiệp đầu tiên của bạn ngay bây giờ – chỉ mất vài phút.</p>
-        <a class="btn btn-lg" href="/dashboard?new=blush">Tạo thiệp cưới</a>
+  <section class="section">
+    <div class="cta-final">
+      <canvas class="dust" aria-hidden="true"></canvas>
+      <p class="eyebrow"><span class="seal" aria-hidden="true">囍</span>Bắt đầu ngay hôm nay</p>
+      <h2 data-reveal>Sẵn sàng báo hỷ đến người thân yêu?</h2>
+      <p data-reveal style="--i:1">Tạo thiệp đầu tiên của bạn ngay bây giờ – chỉ mất vài phút, hoàn toàn miễn phí.</p>
+      <div class="hero-cta" style="justify-content:center;margin:0;--i:2" data-reveal>
+        <a class="btn btn-gold btn-lg" href="/dashboard?new=red">Tạo thiệp cưới <svg class="i i-go" aria-hidden="true"><use href="/img/icons.svg#arrow-right"/></svg></a>
+        <a class="btn btn-outline-light btn-lg" href="/mau-thiep-cuoi">Xem mẫu thiệp</a>
       </div>
     </div>
   </section>
 
   {{FOOTER}}
 
-  <script src="/js/site.js" defer></script>
+  {{SCRIPTS}}
 </body>
 </html>

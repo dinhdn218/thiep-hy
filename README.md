@@ -105,6 +105,25 @@ Cấu hình: sao chép `.env.example` thành `.env` và điền giá trị – c
 - Xác nhận tham dự, sổ lưu bút, sao chép số tài khoản mừng cưới
 - Ảnh xem trước khi chia sẻ link (Open Graph) dùng ảnh bìa, chưa có ảnh bìa thì dùng ảnh của mẫu thiệp
 
+## Giao diện
+
+Phong cách "Hỷ sự đương đại": đỏ son, vàng kim, nền kem; hoạ tiết bụi vàng, chữ 囍, đồng tiền lồng và dải hoa văn.
+
+- Phông chữ: **Prata** (tiêu đề), **Be Vietnam Pro** (nội dung), **Great Vibes** (chữ lồng tên). Tự phục vụ ở `public/fonts`,
+  chỉ gồm bộ Latin và tiếng Việt, khai báo trong `public/css/fonts.css`.
+- Màu, phông chữ, bo góc là biến CSS ở đầu `public/css/app.css` (`--red`, `--gold`, `--cream`, `--f-display`…).
+  Tên cũ `--brand`, `--bg` vẫn dùng được.
+- Thư viện giao diện, tự phục vụ ở `public/vendor` (không gọi CDN):
+  - [Motion](https://motion.dev): hiệu ứng theo cuộn, parallax, đếm số (`window.Motion`);
+  - [Lenis](https://lenis.darkroom.engineering): cuộn trang mượt trên các trang giới thiệu;
+  - [Lucide](https://lucide.dev): bộ icon dạng sprite `public/img/icons.svg`, dùng bằng `<svg class="i"><use href="/img/icons.svg#tên"/></svg>`.
+- Hiệu ứng: tiêu đề hiện dần từng chữ, điện thoại "sống" tự cuộn thiệp thật, bụi vàng lấp lánh, 3 bước có điện thoại dính theo cuộn,
+  thẻ mẫu nghiêng 3D, xem nhanh mẫu, chuyển trang mượt (View Transitions). Tất cả tắt khi máy bật "giảm chuyển động".
+- Trang quản lý (thiệp của tôi, khách mời, quản trị) dùng khung có thanh bên; trên điện thoại thanh bên thành menu trượt.
+
+Sau khi cập nhật các gói phông chữ / thư viện trong `devDependencies`, chạy `npm run vendor` để chép lại vào `public/`
+(cần icon mới thì thêm tên vào `ICONS` trong `scripts/vendor.js`). Các tệp đã chép được commit sẵn nên chạy website không cần bước này.
+
 ## Cấu trúc
 
 ```
@@ -126,6 +145,7 @@ lib/site.js               Trang giới thiệu (trang chủ, mẫu thiệp, cẩ
 lib/content/templates.js  Nội dung trang giới thiệu từng mẫu thiệp
 lib/content/articles.js   Bài viết cẩm nang
 scripts/snapshots.js      Chụp ảnh chia sẻ, ảnh mẫu thiệp, biểu tượng bằng Chrome/Edge chạy ẩn (khung ảnh ở scripts/og/)
+scripts/vendor.js         Chép phông chữ, Motion, Lenis và icon Lucide từ node_modules vào public/ (`npm run vendor`)
 scripts/make-admin.js     Cấp quyền quản trị cho một email
 scripts/migrate-uploads.js  Chuyển ảnh cũ từ máy chủ lên cloud
 lib/renderer-node.js      Nạp bộ dựng thiệp vào Node (seed, test)
@@ -133,7 +153,8 @@ views/                    Trang HTML (trang chủ, đăng nhập, bảng điều
 public/js/invite-render.js  Dựng HTML thiệp từ dữ liệu – dùng chung cho thiệp thật và xem trước
 public/js/invite-page.js    Tương tác trên thiệp (bìa, nhạc, RSVP, lời chúc, album…)
 public/js/lunar.js          Đổi dương lịch ↔ âm lịch, Can Chi ngày / tháng / năm
-public/js/site.js           Thanh điều hướng các trang giới thiệu (đổi nút khi đã đăng nhập)
+public/js/site.js           Hiệu ứng trang giới thiệu: menu, cuộn mượt, hiện dần, điện thoại tự cuộn, bụi vàng, lọc mẫu, xem nhanh
+public/js/common.js         Tiện ích trang quản lý: gọi API, thông báo, hộp thoại, thanh bên
 public/js/tools.js          Công cụ đổi ngày âm dương và tạo mã QR mừng cưới
 public/img/og, public/img/tpl  Ảnh chia sẻ và ảnh mẫu thiệp do `npm run snapshots` tạo
 public/js/qr.js             Mã VietQR + vẽ mã QR (SVG/PNG)
@@ -142,6 +163,10 @@ public/js/plans.js          Giới hạn gói Miễn phí / Cao cấp – dùng 
 public/js/billing.js        Hộp thoại nâng cấp (bảng so sánh, mã giới thiệu, VietQR chuyển khoản)
 public/js/seating.js        Sơ đồ xếp bàn (kéo thả, tự xếp, in)
 public/css/invite.css       Giao diện 7 mẫu thiệp
+public/css/app.css          Giao diện website và trang quản lý (biến màu, phông chữ, hiệu ứng)
+public/css/fonts.css, public/fonts/  Phông chữ tự phục vụ (do `npm run vendor` tạo)
+public/vendor/              Motion, Lenis (do `npm run vendor` tạo)
+public/img/icons.svg        Bộ icon Lucide (do `npm run vendor` tạo)
 data/                     Cơ sở dữ liệu và ảnh/nhạc đã tải lên (tự tạo khi chạy)
 ```
 

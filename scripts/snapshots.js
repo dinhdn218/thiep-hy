@@ -118,9 +118,9 @@ async function main() {
   for (const k of Object.keys(T)) {
     add(out('tpl', `${k}.webp`), `${BASE}/preview?template=${k}`, { width: 390, height: 832, mobile: true, format: 'webp', quality: 80 });
   }
-  add(out('og', 'home.jpg'), cardUrl({ kicker: 'Thiệp cưới online', title: 'Tạo thiệp cưới online đẹp, miễn phí', sub: 'Chọn mẫu, điền thông tin, gửi link cho khách mời qua Zalo, Messenger.' }), OG);
+  add(out('og', 'home.jpg'), cardUrl({ kicker: 'Thiệp cưới online', title: 'Tạo thiệp cưới online đẹp, miễn phí', sub: 'Chọn mẫu, điền thông tin, gửi link cho khách mời qua Zalo, Messenger.', tpl: 'red' }), OG);
   add(out('og', 'mau-thiep-cuoi.jpg'), cardUrl({ kicker: 'Thư viện mẫu', title: 'Mẫu thiệp cưới online đẹp', sub: '7 phong cách – xem thử trực tiếp, đổi mẫu bất cứ lúc nào.', tpl: 'garden' }), OG);
-  add(out('og', 'cam-nang.jpg'), cardUrl({ kicker: 'Cẩm nang', title: 'Cẩm nang cưới hỏi', sub: 'Cách ghi thiệp, lời mời hay, ngày âm lịch, tiền mừng cưới và checklist.', tpl: 'red' }), OG);
+  add(out('og', 'cam-nang.jpg'), cardUrl({ kicker: 'Cẩm nang', title: 'Cẩm nang cưới hỏi', sub: 'Cách ghi thiệp, lời mời hay, ngày âm lịch, tiền mừng cưới và checklist.', tpl: 'lotus' }), OG);
   for (const [k, t] of Object.entries(T)) {
     add(out('og', `tpl-${k}.jpg`), cardUrl({ kicker: 'Mẫu thiệp cưới', title: t.name, sub: `${t.desc}. Xác nhận tham dự, sổ lưu bút, hộp mừng cưới, ngày âm lịch.`, tpl: k, pill: t.premium ? '★ Cao cấp' : 'Miễn phí', ...(t.premium ? { gold: '1' } : {}) }), OG);
   }
