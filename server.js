@@ -1,6 +1,7 @@
 // Máy chủ website tạo thiệp cưới online.
 // Chạy: npm start  →  http://localhost:3000   (cấu hình trong tệp .env, xem .env.example)
 import express from 'express';
+import compression from 'compression';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +20,7 @@ import { Plans } from './lib/renderer-node.js';
 import { billingRoutes, referralCookie, attachReferrer, paymentMethod, premiumPrice, scheduleOrderCleanup } from './lib/billing.js';
 import { albumRoutes } from './lib/album.js';
 import { seatingRoutes, tableOfGuest } from './lib/seating.js';
+import { siteRoutes, ogImageFor, originOf } from './lib/site.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -42,11 +44,16 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(compression()); // nén gzip HTML / CSS / JS / JSON
 app.use(express.static(PUBLIC_DIR, { index: false, maxAge: IS_PROD ? '1d' : 0 }));
 // Thư viện vẽ mã QR (qrcode-generator, giấy phép MIT) dùng chung cho trình duyệt
 const QR_LIB = createRequire(import.meta.url).resolve('qrcode-generator');
 app.get('/vendor/qrcode.js', (req, res) => res.sendFile(QR_LIB, { maxAge: IS_PROD ? '7d' : 0 }));
-app.get('/uploads/:name', (req, res, next) => storage.serve(req.params.name, req, res).catch(next));
+// ảnh cưới của khách hàng: không cho lên Google Hình ảnh
+app.get('/uploads/:name', (req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex');
+  storage.serve(req.params.name, req, res).catch(next);
+});
 
 const json = express.json({ limit: '400kb' });
 
@@ -645,16 +652,23 @@ function readView(name) {
   return templateCache.get(name);
 }
 
-function sendInvitePage(req, res, { boot, title, description = '', image = '' }) {
-  const origin = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
+function sendInvitePage(req, res, { boot, title, description = '', image = '', template = '' }) {
+  const origin = originOf(req);
+  // ảnh chia sẻ Zalo / Facebook: ảnh bìa của thiệp; chưa có thì dùng ảnh của mẫu thiệp
+  const shareImage = image || ogImageFor(`tpl-${template}`) || ogImageFor('home');
   const meta = [
     `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="${escHtml(SITE_NAME)}">`,
     `<meta property="og:title" content="${escHtml(title)}">`,
     `<meta property="og:description" content="${escHtml(description)}">`,
     `<meta name="description" content="${escHtml(description)}">`,
-    image ? `<meta property="og:image" content="${escHtml(origin + image)}">` : '',
-    boot.preview || boot.draft ? '<meta name="robots" content="noindex">' : '',
-  ].join('\n  ');
+    shareImage ? `<meta property="og:image" content="${escHtml(origin + shareImage)}">` : '',
+    shareImage && !image ? '<meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">' : '',
+    shareImage ? '<meta name="twitter:card" content="summary_large_image">' : '',
+    // thiệp cưới chứa thông tin cá nhân (tên, ngày cưới, địa chỉ): không cho công cụ tìm kiếm lập chỉ mục
+    '<meta name="robots" content="noindex">',
+  ].filter(Boolean).join('\n  ');
+  res.setHeader('X-Robots-Tag', 'noindex');
   // JSON nhúng vào <script>: thoát "<" để không thể đóng thẻ script sớm
   const bootJson = JSON.stringify(boot).replace(/</g, '\\u003c');
   // dùng hàm thay thế để các chuỗi đặc biệt như "$&" trong dữ liệu người dùng không bị diễn giải
@@ -672,11 +686,15 @@ function sendLegalPage(res, file) {
     .replaceAll('{{CONTACT_EMAIL}}', () => (contact
       ? `<a href="mailto:${escHtml(contact)}">${escHtml(contact)}</a>`
       : '<mark>[chưa cấu hình CONTACT_EMAIL]</mark>'))
-    .replaceAll('{{UPDATED}}', () => escHtml(process.env.LEGAL_UPDATED || '02/12/2026'));
+    .replaceAll('{{UPDATED}}', () => escHtml(process.env.LEGAL_UPDATED || '02/12/2026'))
+    .replaceAll('{{ANALYTICS_NOTE}}', () => (/^G-[A-Z0-9]{4,20}$/.test(String(process.env.GA_MEASUREMENT_ID || '').trim())
+      ? 'Trên các trang giới thiệu (trang chủ, mẫu thiệp, cẩm nang, công cụ), chúng tôi dùng Google Analytics để thống kê lượt truy cập; Google có thể đặt cookie bắt đầu bằng <code>_ga</code>. Trang thiệp cưới, trang quản lý và trình chỉnh sửa không gắn công cụ này. Chúng tôi không dùng cookie quảng cáo.'
+      : 'Chúng tôi không dùng cookie quảng cáo hay công cụ theo dõi của bên thứ ba.'));
   res.type('html').send(html);
 }
 
-app.get('/', (req, res) => res.sendFile(view('index.html')));
+// trang chủ, mẫu thiệp, cẩm nang, công cụ, robots.txt, sitemap.xml
+siteRoutes(app, { price: premiumPrice, notFound: (req, res) => res.status(404).sendFile(view('404.html')) });
 app.get('/login', (req, res) => (req.user ? res.redirect('/dashboard') : res.sendFile(view('auth.html'))));
 app.get('/reset-password', (req, res) => res.sendFile(view('reset.html')));
 app.get('/dashboard', requirePage, (req, res) => res.sendFile(view('dashboard.html')));
@@ -695,6 +713,7 @@ app.get('/doi-tac/:token', (req, res) => {
 app.get('/preview', (req, res) => {
   sendInvitePage(req, res, {
     title: `Xem trước thiệp cưới · ${SITE_NAME}`,
+    template: String(req.query.template || ''),
     boot: { preview: true, sample: req.query.template ? String(req.query.template).slice(0, 20) : null, siteName: SITE_NAME },
   });
 });
@@ -730,6 +749,7 @@ app.get('/thiep/:slug', (req, res) => {
     title: `Thiệp cưới ${a} & ${b}`,
     description: `${guest ? `Thân mời ${guest}. ` : ''}Trân trọng kính mời bạn đến chung vui trong ngày cưới của chúng tôi${dateText ? ` vào ngày ${dateText}` : ''}.`,
     image: storage.isUploadName(String(data.coverPhoto || '').replace(/^\/uploads\//, '')) ? data.coverPhoto : '',
+    template: data.template,
     boot: {
       slug: inv.slug, data, guest, draft: !live, notice, siteName: SITE_NAME,
       captchaSiteKey: live ? captchaSiteKey() : null,

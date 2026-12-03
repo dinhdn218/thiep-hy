@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Khung ảnh chia sẻ 1200×630 (Open Graph). Dùng bởi scripts/snapshots.js, không phục vụ trên website. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&display=block">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+    body { position: relative; display: grid; grid-template-columns: 1fr 420px; align-items: center; padding: 0 70px 0 80px; background: #fbf7f5; color: #2b2024; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+    body::before { content: ''; position: absolute; width: 760px; height: 760px; right: -170px; top: -60px; border-radius: 50%; background: radial-gradient(circle, #f6d6dd 0%, rgba(246, 214, 221, 0) 68%); }
+    body::after { content: ''; position: absolute; inset: 22px; border: 1.5px solid #ecdcd8; border-radius: 26px; pointer-events: none; }
+    .text { position: relative; z-index: 1; padding-right: 30px; }
+    .brand { display: flex; align-items: center; gap: 14px; font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 600; }
+    .mark { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: #c2566e; color: #fff; font-family: serif; font-size: 26px; font-weight: 400; }
+    .kicker { margin: 44px 0 10px; color: #c2566e; font-size: 20px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 62px; line-height: 1.12; font-weight: 600; letter-spacing: -.01em; }
+    h1.long { font-size: 50px; }
+    h1.xlong { font-size: 42px; }
+    .sub { margin: 22px 0 0; color: #75666b; font-size: 24px; line-height: 1.45; }
+    .pill { display: inline-block; margin-top: 26px; padding: 8px 20px; border-radius: 999px; background: #c2566e; color: #fff; font-size: 20px; font-weight: 600; }
+    .pill.gold { background: linear-gradient(135deg, #c9a046, #a87d2a); }
+    .phone { position: relative; z-index: 1; justify-self: end; width: 270px; height: 556px; padding: 9px; border-radius: 40px; background: #1d1719; box-shadow: 0 30px 70px rgba(43, 32, 36, .3), inset 0 0 0 2px #3a3134; transform: rotate(-3deg); }
+    .screen { width: 100%; height: 100%; border-radius: 31px; overflow: hidden; position: relative; background: #fff; }
+    .screen iframe { position: absolute; top: 0; left: 0; width: 390px; height: 833px; border: 0; transform: scale(.6462); transform-origin: 0 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="text">
+    <div class="brand"><span class="mark">囍</span><span id="site">Thiệp Hỷ</span></div>
+    <div class="kicker" id="kicker"></div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <span class="pill" id="pill" hidden></span>
+  </div>
+  <div class="phone"><div class="screen"><iframe id="frame" title="Xem trước"></iframe></div></div>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const set = (id, v) => { document.getElementById(id).textContent = v || ''; };
+    set('kicker', p.get('kicker'));
+    set('title', p.get('title'));
+    set('sub', p.get('sub'));
+    if (p.get('site')) set('site', p.get('site'));
+    const t = p.get('title') || '';
+    document.getElementById('title').className = t.length > 64 ? 'xlong' : t.length > 40 ? 'long' : '';
+    if (p.get('pill')) {
+      const el = document.getElementById('pill');
+      el.hidden = false;
+      el.textContent = p.get('pill');
+      if (p.get('gold')) el.classList.add('gold');
+    }
+    document.getElementById('frame').src = `${p.get('base')}/preview?template=${encodeURIComponent(p.get('tpl') || 'blush')}`;
+  </script>
+</body>
+</html>

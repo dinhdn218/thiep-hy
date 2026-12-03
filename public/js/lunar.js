@@ -103,5 +103,47 @@
 
   const canChiYear = (y) => `${CAN[(y + 6) % 10]} ${CHI[(y + 8) % 12]}`;
 
-  return { solarToLunar, canChiYear };
+  function jdToDate(jd) {
+    let b = 0;
+    let c = jd + 32082;
+    if (jd > 2299160) {
+      const a = jd + 32044;
+      b = Math.floor((4 * a + 3) / 146097);
+      c = a - Math.floor((b * 146097) / 4);
+    }
+    const d = Math.floor((4 * c + 3) / 1461);
+    const e = c - Math.floor((1461 * d) / 4);
+    const m = Math.floor((5 * e + 2) / 153);
+    return {
+      day: e - Math.floor((153 * m + 2) / 5) + 1,
+      month: m + 3 - 12 * Math.floor(m / 10),
+      year: b * 100 + d - 4800 + Math.floor(m / 10),
+    };
+  }
+
+  /**
+   * Âm lịch → dương lịch. Trả về null nếu ngày âm đó không tồn tại
+   * (ví dụ ngày 30 của tháng thiếu, hoặc tháng nhuận không có trong năm).
+   */
+  function lunarToSolar(day, month, year, leap = false) {
+    const end = jdFromDate(31, 3, year + 1);
+    for (let jd = jdFromDate(1, 1, year); jd <= end; jd++) {
+      const s = jdToDate(jd);
+      const l = solarToLunar(s.day, s.month, s.year);
+      if (l.day === day && l.month === month && l.year === year && l.leap === !!leap) return s;
+    }
+    return null;
+  }
+
+  /** Can Chi của ngày dương lịch */
+  const canChiDay = (dd, mm, yy) => {
+    const jd = jdFromDate(dd, mm, yy);
+    return `${CAN[(jd + 9) % 10]} ${CHI[(jd + 1) % 12]}`;
+  };
+  /** Can Chi của tháng âm lịch */
+  const canChiMonth = (month, year) => `${CAN[(year * 12 + month + 3) % 10]} ${CHI[(month + 1) % 12]}`;
+  /** Thứ trong tuần: 0 = Chủ Nhật */
+  const weekday = (dd, mm, yy) => (jdFromDate(dd, mm, yy) + 1) % 7;
+
+  return { solarToLunar, lunarToSolar, canChiYear, canChiDay, canChiMonth, weekday, jdFromDate, jdToDate };
 });

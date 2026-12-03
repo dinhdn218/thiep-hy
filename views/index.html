@@ -3,11 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thiệp Hỷ – Tạo thiệp cưới online đẹp, miễn phí</title>
-  <meta name="description" content="Tự tạo thiệp cưới online trong 5 phút: chọn mẫu, điền thông tin, gửi link cho khách mời. Có xác nhận tham dự, sổ lưu bút, hộp mừng cưới, nhạc nền và ngày âm lịch.">
-  <meta property="og:title" content="Thiệp Hỷ – Tạo thiệp cưới online">
-  <meta property="og:description" content="Chọn mẫu, điền thông tin, gửi link cho khách mời. Nhận xác nhận tham dự và lời chúc ngay trên điện thoại.">
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  {{SEO_HEAD}}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
@@ -21,12 +17,12 @@
         <a href="#mau-thiep">Mẫu thiệp</a>
         <a href="#tinh-nang">Tính năng</a>
         <a href="#bang-gia">Bảng giá</a>
-        <a href="#cach-tao">Cách tạo</a>
+        <a href="/cam-nang">Cẩm nang</a>
         <a href="#hoi-dap">Hỏi đáp</a>
       </div>
       <div class="nav-cta" id="navCta">
         <a class="btn btn-text" href="/login">Đăng nhập</a>
-        <a class="btn btn-primary" href="/dashboard?new=blush">Tạo thiệp miễn phí</a>
+        <a class="btn btn-primary" href="/dashboard?new=blush">Tạo thiệp<span class="hide-xs"> miễn phí</span></a>
       </div>
     </div>
   </nav>
@@ -61,7 +57,10 @@
         <h2>Bảy phong cách cho ngày trọng đại</h2>
         <p>Đổi mẫu bất cứ lúc nào – nội dung của bạn được giữ nguyên. Với gói Cao cấp, bạn còn tự chọn màu chủ đạo và phông chữ.</p>
       </div>
-      <div class="tpl-grid" id="tplGrid"></div>
+      <div class="tpl-grid" id="tplGrid">
+        {{TPL_GRID}}
+      </div>
+      <p class="center more-link"><a href="/mau-thiep-cuoi">Xem chi tiết từng mẫu thiệp cưới →</a></p>
     </div>
   </section>
 
@@ -95,7 +94,7 @@
         <h2>Miễn phí để bắt đầu, nâng cấp khi bạn cần</h2>
         <p>Thanh toán một lần cho mỗi thiệp – không thuê bao, không phí ẩn. Gói Miễn phí vẫn có đủ các tính năng cốt lõi.</p>
       </div>
-      <div class="price-grid" id="priceGrid"></div>
+      <div class="price-grid" id="priceGrid">{{PRICE_GRID}}</div>
     </div>
   </section>
 
@@ -117,17 +116,22 @@
     <div class="container">
       <div class="section-head"><span class="kicker">Hỏi đáp</span><h2>Câu hỏi thường gặp</h2></div>
       <div class="faq">
-        <details class="card"><summary>Sau khi gửi link, tôi còn sửa thiệp được không?</summary><p>Được. Mọi thay đổi được lưu tự động và khách mời sẽ thấy nội dung mới ngay khi mở lại link.</p></details>
-        <details class="card"><summary>Khách mời có cần cài ứng dụng hay đăng nhập không?</summary><p>Không. Khách chỉ cần bấm vào link là xem được thiệp trên điện thoại hoặc máy tính.</p></details>
-        <details class="card"><summary>Tôi có thể làm hai thiệp riêng cho nhà trai và nhà gái không?</summary><p>Có. Trong phần cài đặt bạn chọn thứ tự tên (chú rể trước hoặc cô dâu trước). Bạn có thể tạo hai thiệp với hai thứ tự khác nhau.</p></details>
-        <details class="card"><summary>Gói Cao cấp khác gì gói Miễn phí?</summary><p>Gói Miễn phí đã đủ để gửi thiệp, nhận xác nhận tham dự, lời chúc, hộp mừng cưới, link riêng từng khách, xếp bàn và song ngữ. Gói Cao cấp mở thêm 4 mẫu thiệp cao cấp, tự chọn màu và phông chữ, nhạc nền, album 20 ảnh cưới, album khách tới 1.000 ảnh và bỏ dòng giới thiệu cuối thiệp. Bạn cứ thử mọi tính năng Cao cấp trong trình chỉnh sửa trước khi quyết định.</p></details>
-        <details class="card"><summary>Thanh toán gói Cao cấp như thế nào?</summary><p>Bấm "Nâng cấp" trong trình chỉnh sửa, quét mã VietQR bằng app ngân hàng bất kỳ. Thiệp được nâng cấp ngay khi tiền về (hoặc ngay sau khi chúng tôi xác nhận, nếu bạn chuyển khoản thủ công) và bạn nhận biên nhận qua email. Nếu được studio hoặc wedding planner giới thiệu, hãy nhập mã giới thiệu để được giảm giá.</p></details>
-        <details class="card"><summary>Làm sao biết bao nhiêu người sẽ đến?</summary><p>Trang Quản lý khách thống kê số người tham dự, chia theo nhà trai / nhà gái và cho phép tải về file Excel.</p></details>
+        {{FAQ}}
       </div>
     </div>
   </section>
 
   <section class="section">
+    <div class="container">
+      <div class="section-head"><span class="kicker">Cẩm nang</span><h2>Cẩm nang cưới hỏi</h2><p>Cách ghi thiệp, lời mời hay, ghi ngày âm lịch và những điều nên biết khi chuẩn bị đám cưới.</p></div>
+      <div class="art-grid">
+        {{ARTICLES}}
+      </div>
+      <p class="center more-link"><a href="/cam-nang">Xem tất cả bài viết →</a></p>
+    </div>
+  </section>
+
+  <section class="section section-tight-top">
     <div class="container">
       <div class="cta-band">
         <h2>Sẵn sàng gửi lời mời đến người thân yêu?</h2>
@@ -137,55 +141,8 @@
     </div>
   </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <a class="logo" href="/"><span class="logo-mark">囍</span>Thiệp Hỷ</a>
-      <span>© <span id="year"></span> Thiệp Hỷ · <a href="/dieu-khoan" style="color:inherit">Điều khoản sử dụng</a> · <a href="/chinh-sach-bao-mat" style="color:inherit">Chính sách bảo mật</a></span>
-    </div>
-  </footer>
+  {{FOOTER}}
 
-  <script src="/js/lunar.js"></script>
-  <script src="/js/invite-render.js"></script>
-  <script src="/js/plans.js"></script>
-  <script>
-    (function () {
-      const T = InviteRenderer.TEMPLATES;
-      const esc = InviteRenderer.esc;
-      document.getElementById('year').textContent = new Date().getFullYear();
-      document.getElementById('tplGrid').innerHTML = Object.keys(T).map((k) => `
-        <div class="tpl-card card">
-          <div class="phone"><div class="phone-screen"><iframe src="/preview?template=${k}" loading="lazy" title="Mẫu ${esc(T[k].name)}" tabindex="-1"></iframe></div></div>
-          <div class="swatches">${T[k].swatch.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
-          <h3>${esc(T[k].name)} ${T[k].premium ? '<span class="pill gold">★ Cao cấp</span>' : '<span class="pill muted">Miễn phí</span>'}</h3>
-          <p>${esc(T[k].desc)}</p>
-          <a class="btn btn-primary btn-sm" href="/dashboard?new=${k}">Dùng mẫu này</a>
-        </div>`).join('');
-
-      // bảng giá: giá lấy từ máy chủ (PREMIUM_PRICE)
-      const priceCard = (premium, price) => `
-        <div class="price-card card${premium ? ' featured' : ''}">
-          ${premium ? '<span class="price-flag">Được chọn nhiều nhất</span>' : ''}
-          <h3>${premium ? 'Cao cấp' : 'Miễn phí'}</h3>
-          <div class="price">${premium ? `${Number(price).toLocaleString('vi-VN')}<small>đ / thiệp</small>` : '0<small>đ</small>'}</div>
-          <p class="price-note">${premium ? 'Thanh toán một lần bằng VietQR' : 'Không cần thẻ, không giới hạn thời gian dùng thử'}</p>
-          <ul>${Plans.FEATURES.map(([f, free, pro]) => {
-            const v = premium ? pro : free;
-            const off = v === '–';
-            return `<li class="${off ? 'off' : ''}">${esc(f)}${v !== '✓' && v !== '–' ? `: <b>${esc(v)}</b>` : ''}</li>`;
-          }).join('')}</ul>
-          <a class="btn ${premium ? 'btn-gold' : 'btn-ghost'}" href="/dashboard?new=${premium ? 'garden' : 'blush'}">${premium ? 'Tạo thiệp & nâng cấp' : 'Tạo thiệp miễn phí'}</a>
-        </div>`;
-      const showPrices = (price) => { document.getElementById('priceGrid').innerHTML = priceCard(false) + priceCard(true, price); };
-      showPrices(199000);
-      fetch('/api/config').then((r) => r.json()).then((c) => { if (c.premiumPrice) showPrices(c.premiumPrice); }).catch(() => {});
-
-      const nav = document.querySelector('.nav');
-      addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
-
-      fetch('/api/me').then((r) => r.json()).then(({ user }) => {
-        if (user) document.getElementById('navCta').innerHTML = '<a class="btn btn-primary" href="/dashboard">Thiệp của tôi</a>';
-      }).catch(() => {});
-    })();
-  </script>
+  <script src="/js/site.js" defer></script>
 </body>
 </html>

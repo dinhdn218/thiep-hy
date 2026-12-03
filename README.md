@@ -28,7 +28,7 @@ Khi chưa cấu hình SMTP, email quên mật khẩu được in ra cửa sổ c
 
 `npm test` chạy bộ kiểm thử (âm lịch, chống chèn mã, luồng tạo thiệp – xuất bản – RSVP, phân quyền, tải tệp,
 quên mật khẩu, captcha, quản trị, lưu trữ cloud, sao lưu, gói Cao cấp với máy chủ PayOS giả lập, chuyển khoản,
-đối tác giới thiệu, album khách, xếp bàn, song ngữ).
+đối tác giới thiệu, album khách, xếp bàn, song ngữ, SEO: robots, sitemap, thẻ meta, JSON-LD, noindex thiệp, liên kết nội bộ).
 
 Cấu hình: sao chép `.env.example` thành `.env` và điền giá trị – các lệnh `npm` tự đọc tệp này.
 
@@ -86,11 +86,24 @@ Cấu hình: sao chép `.env.example` thành `.env` và điền giá trị – c
 - Đơn hàng: lọc, tìm theo mã / email, xác nhận đã nhận tiền (chuyển khoản), huỷ; đơn chuyển khoản chưa trả tự hết hạn sau 7 ngày
 - Đối tác: tạo mã giới thiệu, % giảm giá cho khách, % hoa hồng, tạm dừng, ghi nhận đã trả hoa hồng, sao chép link báo cáo
 
+**Tìm kiếm & SEO** (để website lên Google / Cốc Cốc / Bing)
+- Trang chủ dựng sẵn trên máy chủ (mẫu thiệp, bảng giá, hỏi đáp có trong HTML – công cụ tìm kiếm đọc được ngay)
+- Thư viện mẫu `/mau-thiep-cuoi` và trang riêng từng mẫu `/mau-thiep-cuoi/<mẫu>` (ảnh chụp mẫu, mô tả, hợp với ai)
+- Cẩm nang `/cam-nang`: 6 bài viết (thiệp cưới online, cách ghi thiệp, lời mời hay, ghi ngày âm lịch, tiền mừng cưới, checklist), có mục lục
+- Công cụ miễn phí `/cong-cu`: **đổi ngày âm ↔ dương** (Can Chi ngày / tháng / năm, câu ghi trên thiệp, lịch tháng)
+  và **tạo mã QR mừng cưới** (VietQR, tải PNG) – nội dung hữu ích để có lượt tìm kiếm và liên kết trỏ về
+- `/robots.txt`, `/sitemap.xml`, `/site.webmanifest`; mỗi trang có tiêu đề, mô tả, canonical, Open Graph / Zalo, Twitter Card,
+  dữ liệu có cấu trúc JSON-LD (Organization, WebSite, WebApplication + giá, FAQPage, BreadcrumbList, Article, ItemList)
+- Ảnh chia sẻ 1200×630 riêng cho từng trang, biểu tượng ứng dụng (`npm run snapshots`)
+- Thiệp của khách (`/thiep/*`), trang xem trước và ảnh tải lên luôn **noindex** – không lộ thông tin cá nhân lên Google
+- Nén gzip, mã xác minh Google Search Console / Bing và Google Analytics 4 đặt qua biến môi trường
+  (có GA thì chính sách bảo mật tự ghi rõ; không có thì website không dùng công cụ theo dõi nào)
+
 **Cho khách mời**
 - Bìa thiệp mở cửa kèm "Trân trọng kính mời [tên khách]"
 - Lịch tháng, đồng hồ đếm ngược, chỉ đường Google Maps, thêm vào lịch
 - Xác nhận tham dự, sổ lưu bút, sao chép số tài khoản mừng cưới
-- Ảnh xem trước khi chia sẻ link (Open Graph) dùng ảnh bìa
+- Ảnh xem trước khi chia sẻ link (Open Graph) dùng ảnh bìa, chưa có ảnh bìa thì dùng ảnh của mẫu thiệp
 
 ## Cấu trúc
 
@@ -109,13 +122,20 @@ lib/google.js             Đăng nhập bằng Google (OAuth + PKCE)
 lib/billing.js            Gói Cao cấp: giá, PayOS (tạo link, webhook), chuyển khoản, đối tác giới thiệu
 lib/album.js              Album ảnh khách gửi (vé tải ảnh, duyệt, tải .zip)
 lib/seating.js            Lưu sơ đồ xếp bàn, số bàn trên link riêng của khách
+lib/site.js               Trang giới thiệu (trang chủ, mẫu thiệp, cẩm nang, công cụ), thẻ SEO, JSON-LD, robots.txt, sitemap.xml
+lib/content/templates.js  Nội dung trang giới thiệu từng mẫu thiệp
+lib/content/articles.js   Bài viết cẩm nang
+scripts/snapshots.js      Chụp ảnh chia sẻ, ảnh mẫu thiệp, biểu tượng bằng Chrome/Edge chạy ẩn (khung ảnh ở scripts/og/)
 scripts/make-admin.js     Cấp quyền quản trị cho một email
 scripts/migrate-uploads.js  Chuyển ảnh cũ từ máy chủ lên cloud
 lib/renderer-node.js      Nạp bộ dựng thiệp vào Node (seed, test)
 views/                    Trang HTML (trang chủ, đăng nhập, bảng điều khiển, chỉnh sửa, khách mời, thiệp)
 public/js/invite-render.js  Dựng HTML thiệp từ dữ liệu – dùng chung cho thiệp thật và xem trước
 public/js/invite-page.js    Tương tác trên thiệp (bìa, nhạc, RSVP, lời chúc, album…)
-public/js/lunar.js          Đổi dương lịch → âm lịch
+public/js/lunar.js          Đổi dương lịch ↔ âm lịch, Can Chi ngày / tháng / năm
+public/js/site.js           Thanh điều hướng các trang giới thiệu (đổi nút khi đã đăng nhập)
+public/js/tools.js          Công cụ đổi ngày âm dương và tạo mã QR mừng cưới
+public/img/og, public/img/tpl  Ảnh chia sẻ và ảnh mẫu thiệp do `npm run snapshots` tạo
 public/js/qr.js             Mã VietQR + vẽ mã QR (SVG/PNG)
 public/js/sheet.js          Đọc Excel .xlsx / CSV trên trình duyệt
 public/js/plans.js          Giới hạn gói Miễn phí / Cao cấp – dùng chung cho máy chủ và trình duyệt
@@ -125,7 +145,11 @@ public/css/invite.css       Giao diện 7 mẫu thiệp
 data/                     Cơ sở dữ liệu và ảnh/nhạc đã tải lên (tự tạo khi chạy)
 ```
 
-Thêm mẫu thiệp mới: thêm một mục vào `TEMPLATES` trong `invite-render.js` (thêm `premium: true` nếu là mẫu Cao cấp) và một khối `.theme-<tên>` trong `invite.css`.
+Thêm mẫu thiệp mới: thêm một mục vào `TEMPLATES` trong `invite-render.js` (thêm `premium: true` nếu là mẫu Cao cấp), một khối `.theme-<tên>` trong `invite.css`,
+phần giới thiệu trong `lib/content/templates.js`, rồi chạy `npm run snapshots` (server đang chạy) để có ảnh mẫu và ảnh chia sẻ.
+Thêm bài cẩm nang: thêm một mục vào `ARTICLES` trong `lib/content/articles.js` (`slug`, `title`, `description` 70–200 ký tự,
+`published`, `updated`, `body` HTML chia mục bằng `<h2>`, đặt `{{CTA}}` ở chỗ muốn chèn khối mời tạo thiệp),
+rồi chạy `npm run snapshots` để tạo ảnh chia sẻ. Bài mới tự có trong sitemap, trang cẩm nang và chân trang.
 Đổi quyền lợi từng gói: sửa `LIMITS` và `FEATURES` trong `public/js/plans.js`.
 
 ## Biến môi trường
@@ -152,6 +176,9 @@ Xem đầy đủ kèm ví dụ trong `.env.example`.
 | `PREMIUM_PRICE` | `199000` | Giá gói Cao cấp cho mỗi thiệp (đồng) |
 | `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` | – | Thanh toán PayOS, tự xác nhận (webhook: `<BASE_URL>/api/payos/webhook`) |
 | `PAY_BANK_BIN`, `PAY_BANK_ACCOUNT`, `PAY_BANK_HOLDER` | – | Chuyển khoản thủ công qua VietQR khi chưa dùng PayOS |
+| `GOOGLE_SITE_VERIFICATION` | – | Mã xác minh Google Search Console (phần `content` của thẻ meta) |
+| `BING_SITE_VERIFICATION` | – | Mã xác minh Bing Webmaster Tools (thẻ `msvalidate.01`) |
+| `GA_MEASUREMENT_ID` | – | Google Analytics 4 (`G-XXXXXXX`); không đặt = không theo dõi |
 
 ## Trước khi đưa lên mạng
 
@@ -166,7 +193,16 @@ Xem đầy đủ kèm ví dụ trong `.env.example`.
 6. Thanh toán: đặt `PREMIUM_PRICE`; với PayOS điền 3 khoá `PAYOS_*` và khai báo webhook `https://ten-mien-cua-ban/api/payos/webhook`
    trong my.payos.vn (PayOS gửi một yêu cầu thử để xác nhận URL – server trả thành công). Nếu chưa có PayOS, điền `PAY_BANK_*`
    rồi vào `/admin` → Đơn hàng để xác nhận các khoản chuyển khoản. Bổ sung chính sách hoàn tiền trong `views/terms.html` (mục 3).
-7. Sao lưu: bản sao lưu nằm ở `data/backups` (kèm bản trên cloud nếu bật S3). Nên sao chép định kỳ ra nơi khác.
+7. Lên Google (SEO): `BASE_URL` phải là tên miền thật có HTTPS – mọi link canonical, sitemap, ảnh chia sẻ dùng địa chỉ này.
+   - Google Search Console: thêm website (loại "Tiền tố URL"), chọn xác minh bằng thẻ HTML, chép mã vào `GOOGLE_SITE_VERIFICATION`,
+     khởi động lại rồi bấm Xác minh; vào Sơ đồ trang web → gửi `sitemap.xml`. Bing Webmaster Tools: nhập từ Search Console
+     hoặc dùng `BING_SITE_VERIFICATION` (kết quả Bing cũng dùng cho DuckDuckGo, Yahoo).
+   - Mở thử link trang chủ / một mẫu thiệp trong Zalo, Facebook để kiểm tra ảnh chia sẻ (Facebook: công cụ Sharing Debugger).
+   - Tạo Google Business Profile (nếu có địa chỉ / số điện thoại), trang Facebook, kênh TikTok trỏ về website.
+   - Liên kết trỏ về: nhờ studio, wedding planner, nhà hàng tiệc cưới (đối tác giới thiệu) đặt link website; mỗi thiệp miễn phí
+     đã có dòng "Tạo thiệp tại …" ở cuối. Viết thêm bài cẩm nang đều đặn (mỗi tuần 1–2 bài) theo câu hỏi khách hay tìm.
+   - Sau khi đổi giao diện mẫu hoặc thêm bài: chạy `npm run snapshots` để cập nhật ảnh.
+8. Sao lưu: bản sao lưu nằm ở `data/backups` (kèm bản trên cloud nếu bật S3). Nên sao chép định kỳ ra nơi khác.
    Khôi phục: dừng server, xoá `data/app.db-wal` và `data/app.db-shm` (nếu có), thay `data/app.db` bằng bản sao lưu (đổi tên thành `app.db`), rồi khởi động lại.
 
 Chưa có: thanh toán MoMo / VNPay, xuất hoá đơn điện tử, đăng nhập bằng Zalo, gửi thiệp tự động qua Zalo OA / SMS.
